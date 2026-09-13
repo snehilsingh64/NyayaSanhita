@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary": "#ffffff", "background": "#f8f9ff", "tertiary-fixed": "#ffdbcb", "outline": "#747780", "surface-container-highest": "#d3e4fe", "tertiary": "#280b00", "surface-container-high": "#dce9ff", "on-error-container": "#93000a", "surface-dim": "#cbdbf5", "on-tertiary-container": "#c77e59", "tertiary-container": "#491a00", "secondary-fixed-dim": "#c1c7cf", "error-container": "#ffdad6", "inverse-primary": "#aac7fd", "on-primary-fixed-variant": "#284775", "on-surface": "#0b1c30", "inverse-on-surface": "#eaf1ff", "on-tertiary-fixed": "#341100", "error": "#ba1a1a", "surface-container-low": "#eff4ff", "primary-container": "#002855", "inverse-surface": "#213145", "on-secondary-fixed-variant": "#41474e", "primary-fixed-dim": "#aac7fd", "on-error": "#ffffff", "surface-container": "#e5eeff", "tertiary-fixed-dim": "#ffb692", "on-primary-fixed": "#001b3d", "secondary-container": "#dde3eb", "on-tertiary-fixed-variant": "#703718", "surface-tint": "#415f8f", "on-primary": "#ffffff", "on-primary-container": "#7490c3", "on-surface-variant": "#43474f", "outline-variant": "#c4c6d0", "surface-bright": "#f8f9ff", "surface-variant": "#d3e4fe", "secondary-fixed": "#dde3eb", "secondary": "#595f66", "on-secondary": "#ffffff", "primary-fixed": "#d6e3ff", "on-secondary-container": "#5f656c", "surface-container-lowest": "#ffffff", "primary": "#001430", "surface": "#f8f9ff", "on-secondary-fixed": "#161c22", "on-background": "#0b1c30" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "xl": "40px", "md": "16px", "sm": "8px", "lg": "24px", "gutter": "24px", "margin-desktop": "48px", "xs": "4px", "margin-mobile": "16px", "2xl": "64px", "base": "4px" }, "fontFamily": { "body-lg": [ "Inter" ], "headline-sm": [ "Montserrat" ], "headline-md": [ "Montserrat" ], "display-lg": [ "Montserrat" ], "body-sm": [ "Inter" ], "headline-lg": [ "Montserrat" ], "label-md": [ "Inter" ], "body-md": [ "Inter" ] }, "fontSize": { "body-lg": [ "18px", { "lineHeight": "1.6", "fontWeight": "400" } ], "headline-sm": [ "20px", { "lineHeight": "1.4", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "1.4", "fontWeight": "600" } ], "display-lg": [ "48px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-sm": [ "14px", { "lineHeight": "1.5", "fontWeight": "400" } ], "headline-lg": [ "32px", { "lineHeight": "1.3", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" } ], "body-md": [ "16px", { "lineHeight": "1.6", "fontWeight": "400" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-primary-container text-on-primary z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="p-lg border-b border-outline/20"><div class="flex items-center justify-between"><span class="text-headline-sm font-headline-sm tracking-tight text-white">NyayaSanhita</span><span class="px-sm py-xs bg-primary text-primary-fixed-dim text-label-md font-label-md rounded">Admin</span></div><p class="text-label-md font-label-md text-on-primary-container tracking-wider uppercase mt-xs">Legal Aid &amp; Pro Bono</p></div><nav class="px-md py-lg space-y-xs flex flex-col" data-active-classes="bg-primary text-white font-semibold"><a class="flex items-center justify-between px-md py-sm rounded-lg text-on-primary-container hover:bg-primary/40 hover:text-white transition-colors" data-path="overview-and-metrics" href="#"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="text-body-sm font-body-sm">Overview &amp; Metrics</span></div></a><a class="flex items-center justify-between px-md py-sm rounded-lg text-on-primary-container hover:bg-primary/40 hover:text-white transition-colors" data-path="cases-roster" href="#"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px]">gavel</span><span class="text-body-sm font-body-sm">Cases Roster</span></div><span class="px-sm py-xs bg-surface-container-highest text-primary font-label-md text-label-md rounded-full">42</span></a><a aria-current="page" class="flex items-center justify-between px-md py-sm rounded-lg transition-colors bg-primary text-white font-semibold" data-path="verifications" href="#"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="text-body-sm font-body-sm">Verifications</span></div><span class="px-sm py-xs bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md rounded-full">5 Pending</span></a><a class="flex items-center justify-between px-md py-sm rounded-lg text-on-primary-container hover:bg-primary/40 hover:text-white transition-colors" data-path="notification-feed" href="#"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="text-body-sm font-body-sm">Notification Feed</span></div><span class="px-sm py-xs bg-error text-on-error font-label-md text-label-md rounded-full">3 New</span></a></nav></div><div class="p-md m-md bg-primary rounded-xl flex items-center justify-between"><div class="flex items-center gap-md"><div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-label-md font-label-md">AV</div><div class="flex flex-col"><span class="text-body-sm font-body-sm text-white font-semibold leading-tight">Anand Verma</span><span class="text-label-md font-label-md text-on-primary-container">Sys Administrator</span></div></div><button class="text-on-primary-container hover:text-white transition-colors" title="Sign out" type="button"><span class="material-symbols-outlined text-[20px]">logout</span></button></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-full px-lg flex items-center justify-between"><div class="flex items-center gap-lg"><div class="flex items-center gap-xs text-secondary text-label-md font-label-md"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span><span class="text-on-surface-variant">System Active</span><span class="text-outline">•</span><span class="text-on-surface-variant">Portal v2.4</span></div><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined text-outline absolute left-sm text-[18px]">search</span><input class="pl-xl pr-md py-xs bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary w-72 transition-all" placeholder="Search case, citizen, or advocate ID..." type="text"/></div></div><div class="flex items-center gap-md"><button class="relative p-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 px-lg pb-2xl bg-surface flex-1"><div class="flex flex-col w-full">
+<div class="max-w-[1280px] w-full mx-auto space-y-lg">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md pb-xs">
+<div class="space-y-xs">
+<div class="flex items-center gap-xs text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+<span>Portal Oversight</span>
+<span>/</span>
+<span>Bar Enrollment Verification</span>
+<span>/</span>
+<span class="text-primary font-semibold">Active Queue</span>
+</div>
+<div class="flex items-center gap-md">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Verifications &amp; Credentials Hub</h1>
+<span class="px-sm py-xs bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md rounded flex items-center gap-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+            5 Actionable
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl">
+          Review authentications for legal practitioners and legal advisors against State Bar Councils, All India Bar Examination (AIBE) records, and NALSA standard empaneled criteria.
+        </p>
+</div>
+<div class="flex items-center gap-sm self-start md:self-end">
+<button class="px-md py-sm bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md rounded-lg flex items-center gap-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+          Sync BCI Registry API
+        </button>
+<button class="px-md py-sm bg-primary-container text-white hover:bg-primary font-label-md text-label-md rounded-lg flex items-center gap-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+          Export Audit Log
+        </button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="bg-surface-container-lowest rounded-xl p-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-20 h-20 bg-tertiary-fixed/30 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Total Pending</span>
+<span class="p-xs bg-tertiary-fixed text-on-tertiary-fixed rounded-lg">
+<span class="material-symbols-outlined text-[20px]">pending_actions</span>
+</span>
+</div>
+<div class="mt-md">
+<div class="flex items-baseline gap-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary">5</span>
+<span class="font-label-md text-label-md text-on-surface-variant">dossiers</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs flex items-center gap-xs">
+<span class="font-semibold text-primary">3 Advocates</span>
+<span class="text-outline">•</span>
+<span>2 Paralegals</span>
+</p>
+</div>
+<div class="mt-md pt-sm bg-surface-container-low/60 rounded px-sm py-xs">
+<span class="font-label-md text-label-md text-on-error font-semibold flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+            2 near 48h SLA breach
+          </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Verified Advocates</span>
+<span class="p-xs bg-surface-container text-primary font-semibold rounded-lg">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+</span>
+</div>
+<div class="mt-md">
+<div class="flex items-baseline gap-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary">142</span>
+<span class="font-label-md text-label-md text-emerald-700 font-semibold flex items-center">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>+12 this mo.
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs">
+            Empaneled State Bar practitioners
+          </p>
+</div>
+<div class="mt-md pt-sm bg-surface-container-low/60 rounded px-sm py-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">
+            Covers 18 High Court jurisdictions
+          </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Verified Advisors</span>
+<span class="p-xs bg-surface-container text-primary font-semibold rounded-lg">
+<span class="material-symbols-outlined text-[20px]">shield_person</span>
+</span>
+</div>
+<div class="mt-md">
+<div class="flex items-baseline gap-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary">48</span>
+<span class="font-label-md text-label-md text-on-surface-variant">active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs">
+            Community mediators &amp; paralegals
+          </p>
+</div>
+<div class="mt-md pt-sm bg-surface-container-low/60 rounded px-sm py-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">
+            District Legal Services Authorities (DLSA)
+          </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-lg shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Avg. Turnaround</span>
+<span class="p-xs bg-surface-container text-primary font-semibold rounded-lg">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+</span>
+</div>
+<div class="mt-md">
+<div class="flex items-baseline gap-xs">
+<span class="font-display-lg text-display-lg font-bold text-primary">24h</span>
+<span class="font-label-md text-label-md text-emerald-700 font-semibold flex items-center">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> SLA Met
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs">
+            Institutional verification average
+          </p>
+</div>
+<div class="mt-md pt-sm bg-surface-container-low/60 rounded px-sm py-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">
+            Target SLA requirement: &lt; 48 hours
+          </span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-xs bg-surface-container-low p-xs rounded-xl">
+<button class="flex items-center gap-sm px-md py-sm bg-surface-container-lowest text-primary rounded-lg font-label-md text-label-md font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+<span>Lawyer Applications</span>
+<span class="px-sm py-0.5 bg-primary text-white rounded-full font-label-md text-label-md">3</span>
+</button>
+<button class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+<span>Legal Advisor Applications</span>
+<span class="px-sm py-0.5 bg-surface-container-high text-on-surface rounded-full font-label-md text-label-md">2</span>
+</button>
+<button class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Empaneled Directory</span>
+<span class="px-sm py-0.5 bg-surface-container-high text-on-surface rounded-full font-label-md text-label-md">190</span>
+</button>
+<button class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>Defect / Rejection History</span>
+<span class="px-sm py-0.5 bg-secondary-container text-on-secondary-container rounded-full font-label-md text-label-md">18</span>
+</button>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm space-y-md">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+<div class="md:col-span-4 relative">
+<span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-xl pr-md py-sm bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all" placeholder="Search by name, Bar Council reg no., or specialty..." type="text"/>
+</div>
+<div class="md:col-span-3">
+<select class="w-full px-md py-sm bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+<option value="">State Bar: All Councils</option>
+<option value="MAH">Bar Council of Maharashtra &amp; Goa</option>
+<option value="DEL">Bar Council of Delhi</option>
+<option value="KAR">Karnataka State Bar Council</option>
+<option value="BIH">Bihar State Bar Council</option>
+<option value="UP">Bar Council of Uttar Pradesh</option>
+</select>
+</div>
+<div class="md:col-span-3">
+<select class="w-full px-md py-sm bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+<option value="">Practice Area: All Disciplines</option>
+<option value="DV">Domestic Violence &amp; 498A</option>
+<option value="LAND">Land Title &amp; Tenancy Disputes</option>
+<option value="CRPC">Maintenance &amp; CrPC 125</option>
+<option value="LABOUR">Industrial &amp; Labour Claims</option>
+<option value="CRIM">Criminal Defense (Bail)</option>
+</select>
+</div>
+<div class="md:col-span-2 flex items-center justify-end gap-xs">
+<button class="w-full py-sm px-md bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md rounded-lg flex items-center justify-center gap-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>Filters</span>
+</button>
+<button class="p-sm text-outline hover:text-on-surface transition-colors rounded-lg bg-surface-container-low" title="Reset filters" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-xs pt-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mr-xs">Applied Filters:</span>
+<span class="inline-flex items-center gap-xs px-sm py-0.5 bg-surface-container text-primary rounded-full font-label-md text-label-md">
+          Status: Pending Review
+          <button class="hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-xs px-sm py-0.5 bg-surface-container text-primary rounded-full font-label-md text-label-md">
+          Sort: Newest Submission
+          <button class="hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<button class="text-label-md font-label-md text-primary font-semibold hover:underline ml-sm" type="button">Clear All</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low font-headline-sm text-label-md uppercase tracking-wider text-on-surface-variant font-bold">
+<th class="py-md px-lg" scope="col">Applicant Details</th>
+<th class="py-md px-md" scope="col">Bar Council Registration</th>
+<th class="py-md px-md" scope="col">Specialization &amp; Experience</th>
+<th class="py-md px-md" scope="col">Evidence Authentications</th>
+<th class="py-md px-md" scope="col">Submission Date</th>
+<th class="py-md px-lg text-right" scope="col">Verification Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-lg px-lg align-top">
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-surface-container shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Official identification headshot of an Indian female advocate wearing a white legal band and black legal coat, clean lighting against a neutral grey studio background, dignified legal professional." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDkWa4_ZuctBvkqv7j2resKtpvlT-9Fm8nAmLiZYwEtoEpbZuR1H-969gnQWKx-D_pmlIHGAMyZrxI5JfGPz2gwWTicuZrK4qdnEd6Cu9-45QJkOSBq7L7qR_nvaYcGBseHyrojG9LJy_wGaPZXU5vBJOn-5gl1gG0U_Eyw4zenubD5MiuOjUGMaom4zgbcg1pMJRTrVkrSlCIxT__s-eqyTL_uXQZiwrMhOw39XbktzZrBseeDWdl0Q"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary font-semibold leading-tight">Adv. Priya Deshmukh</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Age 36 • DOB: 18 May 1989</span>
+<div class="flex items-center gap-xs mt-xs text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Mumbai, Maharashtra</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide bg-surface-container-high px-sm py-xs rounded w-fit">
+                    MAH/5421/2017
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-1">Bar Council of Maharashtra &amp; Goa</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5">Enrolled: 14 Aug 2017</span>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-1">
+<span class="font-body-sm text-body-sm font-semibold text-primary">Domestic Violence Act &amp; Family Law</span>
+<span class="font-label-md text-label-md text-on-surface-variant">CrPC 125, Section 498A, Mediation</span>
+<div class="flex items-center gap-xs mt-1">
+<span class="inline-flex items-center px-sm py-0.5 bg-surface-container text-on-surface font-label-md text-label-md rounded font-semibold">
+                      8+ Years Litigation
+                    </span>
+<span class="font-label-md text-label-md text-secondary">32 Pro Bono Cases</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-xs">
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Aadhaar e-KYC (UIDAI)</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>State Bar ID Valid</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>COP XI (BCI API Match)</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">24 Feb 2026</span>
+<span class="font-label-md text-label-md text-on-surface-variant">11:42 AM IST</span>
+<div class="mt-2">
+<span class="px-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md rounded-full font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+                      Pending Review
+                    </span>
+</div>
+</div>
+</td>
+<td class="py-lg px-lg align-top text-right">
+<div class="flex flex-col items-end gap-xs">
+<button class="px-md py-sm bg-primary-container text-white hover:bg-primary font-label-md text-label-md rounded-lg flex items-center gap-xs transition-colors shadow-sm whitespace-nowrap" type="button">
+<span>Review Dossier</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">quick_reference_all</span>
+<span>Quick Preview</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors bg-surface-container-lowest">
+<td class="py-lg px-lg align-top">
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-surface-container shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait photograph of a mature male Indian advocate in his early forties, wearing court robes with neckband collar, confident professional demeanor, soft natural courtroom office light in background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCC7XnddB6ePw4iG1uHf0wxCNGEm99t2mpqvsqStsOChmOpX5M_V6ykIwEZYYErU9jIaY2Ad8X1lvrCPKA1u-DJ2dzEKfpMSjnSwGLzEkytYDupzU_9sv1Mo6jmhMI85BdKtQmj5unVBCvGFopkDpfLBjlgK_k-nZKEF2viS80ccRt4xs57M-ivH4LHEql9Dtewrcq6yjgAb-IZRjp7IUW8GzzznSYP8cmIt2dyrFKHhrOzkiODdR_afA"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary font-semibold leading-tight">Adv. Amitav Sengupta</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Age 42 • DOB: 03 Nov 1983</span>
+<div class="flex items-center gap-xs mt-xs text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Patiala House / High Court, Delhi</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide bg-surface-container-high px-sm py-xs rounded w-fit">
+                    D/1982/2015
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-1">Bar Council of Delhi</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5">Enrolled: 19 May 2015</span>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-1">
+<span class="font-body-sm text-body-sm font-semibold text-primary">Land Title Disputes &amp; Tenancy Law</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Stay Petitions, Eviction Defense, Revenue Court</span>
+<div class="flex items-center gap-xs mt-1">
+<span class="inline-flex items-center px-sm py-0.5 bg-surface-container text-on-surface font-label-md text-label-md rounded font-semibold">
+                      10+ Years Litigation
+                    </span>
+<span class="font-label-md text-label-md text-secondary">47 Pro Bono Cases</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-xs">
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Aadhaar e-KYC (UIDAI)</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Bar Council Card Uploaded</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Certificate of Practice Valid</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">23 Feb 2026</span>
+<span class="font-label-md text-label-md text-on-surface-variant">04:15 PM IST</span>
+<div class="mt-2">
+<span class="px-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md rounded-full font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+                      Pending Review
+                    </span>
+</div>
+</div>
+</td>
+<td class="py-lg px-lg align-top text-right">
+<div class="flex flex-col items-end gap-xs">
+<button class="px-md py-sm bg-primary-container text-white hover:bg-primary font-label-md text-label-md rounded-lg flex items-center gap-xs transition-colors shadow-sm whitespace-nowrap" type="button">
+<span>Review Dossier</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">quick_reference_all</span>
+<span>Quick Preview</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-lg px-lg align-top">
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-surface-container shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Professional studio portrait of an ambitious young South Indian female lawyer with neat hair in advocate uniform, wearing a white shirt and black blazer, neutral background, professional high-clarity legal photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAb9-oidX5APY4MbgVsA2lB7efohRp60_5Ojd0bXgJ0vu0dX9zRF7pdd5zy9ZuZK7sliySHXnMkaNy5N0xqPAdykCR3YR5_x5vRaIVMf6kFmGzeQ5yb-yA9DK_w-SlF-jmgG_99hjXySGer0F9m43BiIgK1tYkDSClQ3Nr7kwkCeZcbrJy4qrZ7xQKkCVM2vi06-UcF4PvALIg7RlrOPVh-ODw1-bZ8OfZpw41Kvt8HasoBjtqpxIkEyg"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary font-semibold leading-tight">Adv. Kavita Reddy</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Age 31 • DOB: 12 Jan 1995</span>
+<div class="flex items-center gap-xs mt-xs text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Bengaluru Urban, Karnataka</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide bg-surface-container-high px-sm py-xs rounded w-fit">
+                    KAR/3342/2021
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-1">Karnataka State Bar Council</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5">Enrolled: 10 Dec 2021</span>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-1">
+<span class="font-body-sm text-body-sm font-semibold text-primary">Labour Rights &amp; Industrial Disputes</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Compensation Claims, Contract Labour Rights</span>
+<div class="flex items-center gap-xs mt-1">
+<span class="inline-flex items-center px-sm py-0.5 bg-surface-container text-on-surface font-label-md text-label-md rounded font-semibold">
+                      4+ Years Active
+                    </span>
+<span class="font-label-md text-label-md text-secondary">11 Pro Bono Cases</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col space-y-xs">
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Aadhaar e-KYC (UIDAI)</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-emerald-700 font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Bar ID Card Verified</span>
+</div>
+<div class="flex items-center gap-xs text-label-md font-label-md text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+<span>BCI Registry Check Running</span>
+</div>
+</div>
+</td>
+<td class="py-lg px-md align-top">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">22 Feb 2026</span>
+<span class="font-label-md text-label-md text-on-surface-variant">02:30 PM IST</span>
+<div class="mt-2">
+<span class="px-sm py-0.5 bg-surface-container-high text-primary font-label-md text-label-md rounded-full font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Under Inspection
+                    </span>
+</div>
+</div>
+</td>
+<td class="py-lg px-lg align-top text-right">
+<div class="flex flex-col items-end gap-xs">
+<button class="px-md py-sm bg-primary-container text-white hover:bg-primary font-label-md text-label-md rounded-lg flex items-center gap-xs transition-colors shadow-sm whitespace-nowrap" type="button">
+<span>Review Dossier</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">quick_reference_all</span>
+<span>Quick Preview</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bg-surface-container-low px-lg py-md flex flex-col sm:flex-row items-center justify-between gap-md">
+<div class="flex items-center gap-xs text-on-surface-variant font-body-sm text-body-sm">
+<span>Showing</span>
+<span class="font-semibold text-primary">1 to 3</span>
+<span>of</span>
+<span class="font-semibold text-primary">3</span>
+<span>pending advocate applications</span>
+</div>
+<div class="flex items-center gap-xs">
+<button class="px-md py-xs bg-surface-container text-outline cursor-not-allowed rounded-lg font-label-md text-label-md flex items-center gap-xs" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+<span>Previous</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary text-white font-label-md text-label-md font-semibold flex items-center justify-center" type="button">
+            1
+          </button>
+<button class="px-md py-xs bg-surface-container text-outline cursor-not-allowed rounded-lg font-label-md text-label-md flex items-center gap-xs" disabled="" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm space-y-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-primary">Bar Council API Status</h2>
+<span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Real-time integration check with the National Bar Council of India Enrollment directory &amp; Digital COP Gateway.
+        </p>
+<div class="space-y-sm pt-xs">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">BCI Central Server Response</span>
+<span class="text-emerald-700 font-semibold">142ms • Optimal</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full w-[98%]"></div>
+</div>
+<div class="flex justify-between font-label-md text-label-md text-secondary">
+<span>99.8% Uptime (Last 30 Days)</span>
+<span>Auth v3.8</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm space-y-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-primary">Priority Verification Rules</h2>
+<span class="material-symbols-outlined text-primary text-[20px]">policy</span>
+</div>
+<ul class="space-y-xs font-body-sm text-body-sm text-on-surface-variant">
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">arrow_right</span>
+<span>Priority processing for advocates serving under Section 12 NALSA Legal Aid criteria.</span>
+</li>
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">arrow_right</span>
+<span>Auto-flag applications with pending State Bar disciplinary complaints.</span>
+</li>
+</ul>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm space-y-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-primary">Support &amp; Exception Handling</h2>
+<span class="material-symbols-outlined text-primary text-[20px]">help</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          For physical verification certificates or non-digitized enrollment rolls prior to year 2000:
+        </p>
+<a class="inline-flex items-center gap-xs text-primary font-label-md text-label-md font-semibold hover:underline" href="#">
+<span class="material-symbols-outlined text-[16px]">mail</span>
+          Dispatch Physical Verification Notice to State Bar
+        </a>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

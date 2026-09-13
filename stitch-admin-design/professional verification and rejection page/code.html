@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NyayaSanhita Admin - Professional Verification Dossier</title>
+<!-- Tailwind CSS v3 CDN with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#002855',
+              navyDark: '#001b3a',
+              navyLight: '#0d3b6f',
+              accent: '#1e40af',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="base-styling">
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom scrollbar for modal internal scroll */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased overflow-hidden min-h-screen relative">
+<!-- BEGIN: BackgroundAdminDashboard -->
+<!-- This represents the full admin console in the background behind the modal backdrop -->
+<div aria-hidden="true" class="flex h-screen w-screen overflow-hidden select-none pointer-events-none filter blur-[1.5px]">
+<!-- Sidebar -->
+<aside class="w-64 bg-[#001f42] text-white flex flex-col justify-between flex-shrink-0 border-r border-slate-800">
+<div>
+<!-- Logo & Platform Branding -->
+<div class="p-5 border-b border-white/10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-blue-600/30 border border-blue-400/40 flex items-center justify-center text-blue-200 font-bold text-base">
+              ⚖
+            </div>
+<div>
+<h1 class="font-bold text-lg leading-tight tracking-tight text-white">NyayaSanhita</h1>
+<p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Legal Aid &amp; Pro Bono Portal</p>
+</div>
+</div>
+<div class="mt-3 px-2.5 py-1 rounded bg-white/5 border border-white/10 inline-flex items-center gap-2 text-xs text-blue-200">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span>Admin Console • v2.4</span>
+</div>
+</div>
+<!-- Navigation Menu -->
+<nav class="p-3 space-y-1 text-sm font-medium">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5" href="#">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Overview &amp; Metrics</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Cases Roster</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-xs bg-slate-800 text-slate-300">42</span>
+</a>
+<!-- Active Nav Item -->
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-blue-600/20 text-blue-200 border border-blue-500/30 font-semibold" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Verifications</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">5 Pending</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Notification Feed</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-xs bg-pink-500/20 text-pink-300">3 New</span>
+</a>
+</nav>
+</div>
+<!-- Admin Profile Footer -->
+<div class="p-4 border-t border-white/10 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-blue-900 border border-blue-400 flex items-center justify-center font-bold text-xs text-blue-200">AV</div>
+<div>
+<p class="text-sm font-semibold text-white">Anand Verma</p>
+<p class="text-xs text-slate-400">Sys Administrator</p>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Content (Background Table) -->
+<main class="flex-1 overflow-y-auto p-8 bg-[#f8fafc]">
+<!-- Header -->
+<div class="flex items-center justify-between pb-6 border-b border-slate-200">
+<div>
+<h2 class="text-2xl font-bold text-slate-900 tracking-tight">Professional Credentials Verification</h2>
+<p class="text-sm text-slate-500 mt-0.5">Audit and validate Bar advocates &amp; paralegal advisors requesting pro bono enrollment.</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600">
+            Total In Queue: <strong class="text-slate-900">5 Applications</strong>
+</div>
+</div>
+</div>
+<!-- Verification Tabs -->
+<div class="mt-6 flex border-b border-slate-200 space-x-6">
+<button class="pb-3 text-sm font-semibold text-blue-700 border-b-2 border-blue-600 flex items-center gap-2">
+          Lawyer Applications
+          <span class="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-800">3</span>
+</button>
+<button class="pb-3 text-sm font-medium text-slate-500 flex items-center gap-2">
+          Legal Advisor Applications
+          <span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">2</span>
+</button>
+</div>
+<!-- Mocked Background Rows -->
+<div class="mt-6 bg-white border border-slate-200 rounded-xl shadow-sm p-4 space-y-4 opacity-70">
+<div class="h-14 bg-slate-100 rounded-lg"></div>
+<div class="h-14 bg-slate-100 rounded-lg"></div>
+<div class="h-14 bg-slate-100 rounded-lg"></div>
+</div>
+</main>
+</div>
+<!-- END: BackgroundAdminDashboard -->
+<!-- BEGIN: ModalBackdropAndContainer -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto" data-purpose="verification-modal-wrapper">
+<!-- BEGIN: VerificationModalDialog -->
+<section aria-labelledby="modal-title" aria-modal="true" class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]" role="dialog">
+<!-- Modal Header -->
+<header class="bg-[#002855] text-white px-6 py-5 flex items-start justify-between border-b border-blue-900/50 flex-shrink-0" data-purpose="modal-header">
+<div class="space-y-1.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded bg-blue-400/20 text-blue-200 border border-blue-300/30">
+              Role: Bar Advocate
+            </span>
+<span class="text-xs text-slate-300 font-mono">App #VER-2026-089</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              Pending Verification
+            </span>
+</div>
+<h3 class="text-xl sm:text-2xl font-bold tracking-tight text-white" id="modal-title">
+            Professional Verification Dossier — Adv. Priya Deshmukh
+          </h3>
+<p class="text-xs sm:text-sm text-blue-100/80">
+            Applicant for empanelment under NyayaSanhita Pro Bono Legal Aid Scheme.
+          </p>
+</div>
+<!-- Close Button -->
+<button aria-label="Close modal" class="text-slate-300 hover:text-white hover:bg-white/10 p-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</header>
+<!-- Scrollable Modal Body -->
+<div class="p-6 overflow-y-auto space-y-6 custom-scrollbar flex-1 bg-slate-50/50" data-purpose="modal-content">
+<!-- SECTION 1: Professional Credential Verification -->
+<!-- BEGIN: ProfessionalDetailsSection -->
+<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs" data-purpose="professional-details">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-md bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-sm">
+                1
+              </div>
+<h4 class="font-bold text-slate-900 text-base tracking-tight">Professional Credential &amp; Jurisdiction</h4>
+</div>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+              ✓ Identity Matched with Aadhaar e-KYC
+            </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-6 text-sm">
+<!-- Full Legal Name -->
+<div>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Full Legal Name</p>
+<p class="font-bold text-slate-900 text-base mt-0.5">Adv. Priya Deshmukh</p>
+<p class="text-xs text-slate-500">DOB: 18 May 1989 (36 yrs)</p>
+</div>
+<!-- Bar Council Registration ID -->
+<div>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bar Registration Number</p>
+<p class="font-bold text-blue-900 text-base mt-0.5 font-mono">MAH/5421/2017</p>
+<p class="text-xs text-slate-600 font-medium">Bar Council of Maharashtra &amp; Goa</p>
+</div>
+<!-- Enrolment Date & Seniority -->
+<div>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Enrolment Date</p>
+<p class="font-semibold text-slate-900 mt-0.5">14 Oct 2017</p>
+<span class="inline-block mt-0.5 text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                8+ Years Active Litigation
+              </span>
+</div>
+<!-- Primary Specializations -->
+<div class="md:col-span-2">
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Primary Practice Specializations</p>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-800 rounded-md border border-slate-200">
+                  Domestic Violence Act (DV 2005)
+                </span>
+<span class="px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-800 rounded-md border border-slate-200">
+                  Family &amp; Matrimonial Law
+                </span>
+<span class="px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-800 rounded-md border border-slate-200">
+                  CrPC 125 Maintenance Claims
+                </span>
+<span class="px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-800 rounded-md border border-slate-200">
+                  Child Custody Petitions
+                </span>
+</div>
+</div>
+<!-- Jurisdiction / Courts -->
+<div>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Designated Courts</p>
+<p class="font-medium text-slate-900 mt-0.5 text-xs leading-relaxed">
+                High Court of Bombay &amp; Principal Family Court, Bandra (Mumbai)
+              </p>
+</div>
+<!-- Official Contact -->
+<div class="md:col-span-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex items-center gap-2 text-xs">
+<span class="text-slate-400 font-medium">Email:</span>
+<span class="font-mono text-slate-800 font-semibold bg-slate-100 px-2 py-1 rounded select-all">priya.deshmukh@advocatebar.in</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="text-slate-400 font-medium">Phone:</span>
+<span class="font-mono text-slate-800 font-semibold bg-slate-100 px-2 py-1 rounded select-all">+91 98201 44512</span>
+</div>
+</div>
+</div>
+</div>
+<!-- END: ProfessionalDetailsSection -->
+<!-- SECTION 2: Submitted Legal Credentials & Proof Checklist -->
+<!-- BEGIN: ProofVerificationChecklist -->
+<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs" data-purpose="credential-documents-checklist">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-md bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-sm">
+                2
+              </div>
+<h4 class="font-bold text-slate-900 text-base tracking-tight">Proof Checklist &amp; Document Evidence</h4>
+</div>
+<span class="text-xs font-medium text-slate-500">3 of 3 mandatory proofs submitted</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Document Card 1: Bar Council Digital ID -->
+<div class="border border-emerald-200 bg-emerald-50/30 rounded-xl p-3.5 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+<svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                    Bar Council ID
+                  </span>
+<span class="text-[10px] font-mono text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">PDF • 1.4 MB</span>
+</div>
+<p class="text-xs font-semibold text-slate-900 mt-2">State Bar Digital Identity Card</p>
+<p class="text-[11px] text-slate-600 mt-1">Photo, stamp &amp; seal validated against BCI register format.</p>
+</div>
+<div class="mt-3 pt-2.5 border-t border-emerald-200/60 flex items-center justify-between">
+<button class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 underline inline-flex items-center gap-1" type="button">
+                  View Document
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<span class="text-[10px] text-emerald-700 font-semibold">Format Valid</span>
+</div>
+</div>
+<!-- Document Card 2: Certificate of Practice (COP) -->
+<div class="border border-blue-200 bg-blue-50/40 rounded-xl p-3.5 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="text-xs font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1">
+<svg class="w-4 h-4 text-blue-600" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                    Cert. of Practice
+                  </span>
+<span class="text-[10px] font-mono text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">AIBE Passed</span>
+</div>
+<p class="text-xs font-semibold text-slate-900 mt-2">All India Bar Exam (COP XI)</p>
+<p class="text-[11px] text-slate-600 mt-1">Verified via Bar Council Portal API • Valid through Dec 2028.</p>
+</div>
+<div class="mt-3 pt-2.5 border-t border-blue-200/60 flex items-center justify-between">
+<button class="text-xs font-semibold text-blue-800 hover:text-blue-950 underline inline-flex items-center gap-1" type="button">
+                  View COP Cert
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<span class="text-[10px] text-blue-800 font-semibold">API Verified</span>
+</div>
+</div>
+<!-- Document Card 3: Pro Bono Charter Commitment -->
+<div class="border border-purple-200 bg-purple-50/30 rounded-xl p-3.5 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-2">
+<span class="text-xs font-bold text-purple-900 uppercase tracking-wider flex items-center gap-1">
+<svg class="w-4 h-4 text-purple-600" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                    Pro Bono Charter
+                  </span>
+<span class="text-[10px] font-mono text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded">Signed e-Doc</span>
+</div>
+<p class="text-xs font-semibold text-slate-900 mt-2">Annual Undertaking Accord</p>
+<p class="text-[11px] text-slate-600 mt-1">Agreed to take minimum 2–4 pro bono indigent cases annually.</p>
+</div>
+<div class="mt-3 pt-2.5 border-t border-purple-200/60 flex items-center justify-between">
+<button class="text-xs font-semibold text-purple-800 hover:text-purple-950 underline inline-flex items-center gap-1" type="button">
+                  View Accord
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<span class="text-[10px] text-purple-800 font-semibold">e-Signed</span>
+</div>
+</div>
+</div>
+</div>
+<!-- END: ProofVerificationChecklist -->
+<!-- SECTION 3: Administrative Decision & Remarks -->
+<!-- BEGIN: AdminActionDecisionSection -->
+<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs" data-purpose="administrative-decision">
+<div class="flex items-center gap-2 pb-3 border-b border-slate-100 mb-4">
+<div class="w-7 h-7 rounded-md bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-sm">
+              3
+            </div>
+<div>
+<h4 class="font-bold text-slate-900 text-base tracking-tight">Administrative Decision &amp; Remarks</h4>
+<p class="text-xs text-slate-500">Provide official auditor verdict. Remarks are mandated if rejecting or requesting corrections.</p>
+</div>
+</div>
+<!-- Auditor Rejection / Defect Notes Input -->
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-700" for="admin-remarks">
+              Auditor Remarks / Defect Notice <span class="text-slate-400 font-normal normal-case">(Required for Rejection or Re-upload requests)</span>
+</label>
+<textarea class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600 placeholder:text-slate-400 font-normal" id="admin-remarks" placeholder="State specific reasons for rejection or document re-upload requirement (e.g. Certificate of Practice expired, Bar ID photo unreadable, jurisdiction mismatch)..." rows="3"></textarea>
+<div class="flex items-center justify-between text-[11px] text-slate-500">
+<span>This feedback will be notified directly to the practitioner via SMS &amp; registered email.</span>
+<span>Max 500 characters</span>
+</div>
+</div>
+</div>
+<!-- END: AdminActionDecisionSection -->
+</div>
+<!-- Modal Footer / Operational Decision Actions -->
+<!-- BEGIN: ModalActionFooter -->
+<footer class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 flex-shrink-0" data-purpose="modal-action-footer">
+<button class="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition shadow-xs focus:outline-none focus:ring-2 focus:ring-slate-400" type="button">
+          Cancel &amp; Close
+        </button>
+<div class="flex items-center gap-2.5 w-full sm:w-auto justify-end flex-wrap">
+<!-- Re-upload Request Button -->
+<button class="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition focus:outline-none focus:ring-2 focus:ring-amber-500 inline-flex items-center justify-center gap-1.5" type="button">
+<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            Request Document Re-upload
+          </button>
+<!-- Reject Application Button -->
+<button class="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition focus:outline-none focus:ring-2 focus:ring-red-500 inline-flex items-center justify-center gap-1.5" type="button">
+<svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            Reject Application
+          </button>
+<!-- Primary Positive Action: Approve Credential -->
+<button class="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 rounded-lg transition shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 inline-flex items-center justify-center gap-2" type="button">
+<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            Approve &amp; Activate Advocate
+          </button>
+</div>
+</footer>
+<!-- END: ModalActionFooter -->
+</section>
+<!-- END: VerificationModalDialog -->
+</div>
+<!-- END: ModalBackdropAndContainer -->
+</body></html>

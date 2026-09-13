@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-slate-50" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NyayaSanhita — Admin Operations Console</title>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Custom Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              850: '#002248',
+              900: '#001c3d',
+              950: '#00142b',
+              DEFAULT: '#002855',
+            },
+            sanhita: {
+              surface: '#f8fafc',
+              border: '#e2e8f0',
+              muted: '#64748b'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="custom-scrollbars-and-resets">
+    /* Subtle custom scrollbar for dashboard tables and modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="h-full text-slate-800 antialiased font-sans flex overflow-hidden">
+<!-- BEGIN: LeftSidebar -->
+<!-- Sidebar Navigation matching NyayaSanhita deep navy aesthetic -->
+<aside class="w-72 bg-[#002855] text-white flex-shrink-0 flex flex-col justify-between border-r border-[#001c3d] select-none z-20" data-purpose="admin-sidebar">
+<!-- Top Branding & Navigation -->
+<div>
+<!-- Brand Logo Section -->
+<div class="px-6 py-6 border-b border-white/10 flex flex-col gap-1">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-white/10 border border-white/20 flex items-center justify-center font-bold text-white tracking-wider">
+<!-- Nyaya Scale Icon representation -->
+<svg class="w-4 h-4 fill-none stroke-currentColor stroke-2" viewbox="0 0 24 24">
+<path d="M12 3v18m-7-7 7-7 7 7M5 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm14 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xl font-bold tracking-tight text-white">NyayaSanhita</span>
+</div>
+<div class="flex items-center justify-between mt-2">
+<p class="text-xs text-blue-200/70 font-medium uppercase tracking-wider">Legal Aid &amp; Pro Bono</p>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Admin Console
+          </span>
+</div>
+</div>
+<!-- Navigation Menu Items -->
+<nav aria-label="Sidebar Navigation" class="px-3 py-5 space-y-1">
+<!-- Overview Link -->
+<a class="group flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors" href="#overview" onclick="switchMainTab('cases-tab')">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-blue-300/80 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Overview &amp; Metrics</span>
+</div>
+</a>
+<!-- Cases Management (Active tab style) -->
+<button class="w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600/30 text-white border border-blue-400/20" id="nav-btn-cases" onclick="switchMainTab('cases-tab')">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Cases Roster</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/30 text-blue-200">
+            42
+          </span>
+</button>
+<!-- Verifications -->
+<button class="w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors" id="nav-btn-verifications" onclick="switchMainTab('verifications-tab')">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-blue-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Verifications</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            5 Pending
+          </span>
+</button>
+<!-- Notifications -->
+<button class="w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors" id="nav-btn-notifications" onclick="switchMainTab('notifications-tab')">
+<div class="flex items-center gap-3">
+<svg class="w-5 h-5 text-blue-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Notification Feed</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            3 New
+          </span>
+</button>
+</nav>
+</div>
+<!-- Bottom Sidebar: Admin Profile & Session -->
+<div class="p-4 border-t border-white/10 bg-[#001f42]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-blue-700/80 text-white font-semibold flex items-center justify-center border border-blue-400/30 text-sm">
+            AV
+          </div>
+<div class="overflow-hidden">
+<p class="text-sm font-semibold text-white leading-tight truncate">Anand Verma</p>
+<p class="text-xs text-blue-200/70 truncate">Sys Administrator</p>
+</div>
+</div>
+<button class="p-1.5 rounded text-blue-300 hover:text-white hover:bg-white/10 transition-colors" title="Log out">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- END: LeftSidebar -->
+<!-- BEGIN: MainContentArea -->
+<div class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+<!-- BEGIN: TopHeader -->
+<header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10" data-purpose="top-header">
+<!-- Title & Operational context -->
+<div>
+<h1 class="text-lg font-bold text-slate-900 leading-tight">Admin Operations Console</h1>
+<p class="text-xs text-slate-500">Manage legal-aid cases, case assignments, and professional verifications across India</p>
+</div>
+<!-- Quick Actions & Indicator -->
+<div class="flex items-center gap-5">
+<!-- Live System Status badge -->
+<div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-600 border border-slate-200">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>System Active • Portal v2.4</span>
+</div>
+<!-- Global Quick Search -->
+<div class="relative w-80">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<input class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#002855] focus:bg-white transition-all text-slate-700" placeholder="Search case #, client, Bar ID..." type="text"/>
+</div>
+<!-- Notification Bell with Dot -->
+<button class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" onclick="switchMainTab('notifications-tab')">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+</button>
+</div>
+</header>
+<!-- END: TopHeader -->
+<!-- Scrollable Workspace Container -->
+<main class="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+<!-- BEGIN: MetricsSummarySection -->
+<!-- 6 Key Operational Metric Cards -->
+<section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" data-purpose="metrics-summary">
+<!-- Card 1: Total Cases -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Cases</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-slate-900">148</span>
+<span class="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">+12 this mo</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1">Total filed through portal</p>
+</div>
+<!-- Card 2: Active Cases -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Active Cases</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-blue-600">38</span>
+<span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">In Progress</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1">Assigned &amp; representing</p>
+</div>
+<!-- Card 3: Pending Review -->
+<div class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/20 shadow-sm flex flex-col justify-between hover:border-amber-300 transition-colors">
+<span class="text-xs font-semibold text-amber-800 uppercase tracking-wide">Pending Review</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-amber-700">12</span>
+<span class="text-[11px] font-medium text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Action Req.</span>
+</div>
+<p class="text-[11px] text-amber-700/80 mt-1">Awaiting admin triage</p>
+</div>
+<!-- Card 4: Closed Cases -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Closed Cases</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-slate-800">98</span>
+<span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">Concluded</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1">Successfully resolved</p>
+</div>
+<!-- Card 5: Lawyer Verifications -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Lawyer Verifications</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-indigo-700">3</span>
+<span class="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Bar Pending</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1">Bar Council proof checks</p>
+</div>
+<!-- Card 6: Advisor Verifications -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Advisor Verifications</span>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="text-2xl font-bold text-indigo-700">2</span>
+<span class="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Pending Approval</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1">Paralegal &amp; consultants</p>
+</div>
+</section>
+<!-- END: MetricsSummarySection -->
+<!-- BEGIN: TabSwitchers -->
+<!-- Navigation Tabs across Main Admin Functional Areas -->
+<div class="flex items-center justify-between border-b border-slate-200">
+<div class="flex space-x-6 text-sm font-medium">
+<button class="pb-3 border-b-2 border-[#002855] text-[#002855] font-semibold flex items-center gap-2" id="tab-btn-cases" onclick="switchMainTab('cases-tab')">
+<span>Cases Management &amp; Assignment</span>
+<span class="text-xs bg-[#002855] text-white px-2 py-0.5 rounded-full font-normal">42</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2" id="tab-btn-verifications" onclick="switchMainTab('verifications-tab')">
+<span>Professional Verifications</span>
+<span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">5</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2" id="tab-btn-notifications" onclick="switchMainTab('notifications-tab')">
+<span>System Notifications</span>
+<span class="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-semibold">3 Unread</span>
+</button>
+</div>
+<!-- Right action: Manual Refresh -->
+<div class="flex items-center gap-2 pb-2">
+<button class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-200 bg-white">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+            Refresh Data
+          </button>
+</div>
+</div>
+<!-- END: TabSwitchers -->
+<!-- BEGIN: TabContent_Cases -->
+<section class="space-y-4" data-purpose="cases-table-view" id="cases-tab">
+<!-- Filters and Table Controls Toolbar -->
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+<!-- Search Input -->
+<div class="relative min-w-[240px]">
+<input class="w-full text-xs rounded-lg border-slate-200 pl-8 pr-3 py-2 bg-slate-50 focus:bg-white focus:border-[#002855] focus:ring-[#002855]" id="caseTableSearch" placeholder="Filter by Client or Title..." type="text"/>
+<svg class="w-4 h-4 absolute left-2.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<!-- Status Filter -->
+<select class="text-xs rounded-lg border-slate-200 py-2 bg-slate-50 focus:bg-white focus:border-[#002855] focus:ring-[#002855] text-slate-700">
+<option value="all">All Statuses</option>
+<option value="submitted">Submitted</option>
+<option value="under_review">Under Review</option>
+<option value="lawyer_selected">Lawyer Selected</option>
+<option value="accepted">Accepted</option>
+<option value="in_progress">In Progress</option>
+<option value="closed">Closed</option>
+<option value="rejected">Rejected</option>
+</select>
+<!-- Priority Filter -->
+<select class="text-xs rounded-lg border-slate-200 py-2 bg-slate-50 focus:bg-white focus:border-[#002855] focus:ring-[#002855] text-slate-700">
+<option value="all">All Priorities</option>
+<option value="high">High Priority</option>
+<option value="medium">Medium Priority</option>
+<option value="normal">Normal Priority</option>
+</select>
+</div>
+<!-- Quick Statistics for filtered list -->
+<div class="text-xs text-slate-500 font-medium">
+            Showing <span class="text-slate-900 font-semibold">5</span> of 42 cases
+          </div>
+</div>
+<!-- Cases Table -->
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-xs">
+<thead class="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+<tr>
+<th class="py-3 px-4">Case ID</th>
+<th class="py-3 px-4">Case Title &amp; Category</th>
+<th class="py-3 px-4">Client Details</th>
+<th class="py-3 px-4">Priority</th>
+<th class="py-3 px-4">Status</th>
+<th class="py-3 px-4">Assigned Professional</th>
+<th class="py-3 px-4">Filed Date</th>
+<th class="py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 font-medium text-slate-700">
+<!-- Row 1: High Priority Agricultural Land Case -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-[#002855]">NS-2026-104</td>
+<td class="py-3.5 px-4">
+<div class="font-semibold text-slate-900">Sharma vs. Municipal Corp</div>
+<div class="text-[11px] text-slate-500">Land Tenancy &amp; Eviction Stay</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Ramesh Sharma</div>
+<div class="text-[11px] text-slate-500">Patna, Bihar • Below Poverty Line</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800 border border-red-200">
+                      High
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                      Under Review
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 text-amber-700 font-medium">
+<svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                      Pending Assignment
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-slate-500">24 Feb 2026</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3 py-1.5 rounded-lg bg-[#002855] text-white hover:bg-blue-900 font-semibold shadow-sm transition-colors text-xs inline-flex items-center gap-1" onclick="openAssignmentModal('NS-2026-104', 'Sharma vs. Municipal Corp', 'Land Tenancy', 'Ramesh Sharma', 'Patna, Bihar', 'High', 'Under Review')">
+<span>Inspect &amp; Assign</span>
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</td>
+</tr>
+<!-- Row 2: Domestic Protection Case -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-[#002855]">NS-2026-102</td>
+<td class="py-3.5 px-4">
+<div class="font-semibold text-slate-900">Rukmini Devi — Protection Order</div>
+<div class="text-[11px] text-slate-500">Pro Bono Domestic Rights &amp; Maintenance</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Rukmini Devi</div>
+<div class="text-[11px] text-slate-500">New Delhi • Free Legal Aid Entitled</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800 border border-red-200">
+                      High
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+                      Lawyer Selected
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Adv. Meera Iyer</div>
+<div class="text-[11px] text-slate-500">Bar ID: D/1429/2015</div>
+</td>
+<td class="py-3.5 px-4 text-slate-500">22 Feb 2026</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors text-xs inline-flex items-center gap-1" onclick="openAssignmentModal('NS-2026-102', 'Rukmini Devi — Protection Order', 'Domestic Rights', 'Rukmini Devi', 'New Delhi', 'High', 'Lawyer Selected')">
+<span>Inspect</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Senior Citizen Pension -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-[#002855]">NS-2026-098</td>
+<td class="py-3.5 px-4">
+<div class="font-semibold text-slate-900">Kishore Kumar — Senior Citizen Pension</div>
+<div class="text-[11px] text-slate-500">Administrative Law &amp; Entitlement</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Kishore Kumar</div>
+<div class="text-[11px] text-slate-500">Kanpur, Uttar Pradesh</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                      Medium
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      Accepted
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Rohan Das</div>
+<div class="text-[11px] text-slate-500">Legal Advisor (Govt Schematics)</div>
+</td>
+<td class="py-3.5 px-4 text-slate-500">19 Feb 2026</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors text-xs inline-flex items-center gap-1" onclick="openAssignmentModal('NS-2026-098', 'Kishore Kumar — Senior Citizen Pension', 'Administrative Law', 'Kishore Kumar', 'Kanpur, UP', 'Medium', 'Accepted')">
+<span>Inspect</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: In Progress Civil Title -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-[#002855]">NS-2026-001</td>
+<td class="py-3.5 px-4">
+<div class="font-semibold text-slate-900">Patel vs. Sharma — Land Title</div>
+<div class="text-[11px] text-slate-500">Property Dispute &amp; Registry Injunction</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Raj Patel</div>
+<div class="text-[11px] text-slate-500">Ahmedabad, Gujarat</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                      Normal
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+                      In Progress
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Adv. Meera Iyer</div>
+<div class="text-[11px] text-slate-500">Assigned Advocate</div>
+</td>
+<td class="py-3.5 px-4 text-slate-500">12 Jan 2026</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors text-xs inline-flex items-center gap-1" onclick="openAssignmentModal('NS-2026-001', 'Patel vs. Sharma — Land Title', 'Property Dispute', 'Raj Patel', 'Ahmedabad, Gujarat', 'Normal', 'In Progress')">
+<span>Inspect</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Submitted fresh case -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-[#002855]">NS-2026-109</td>
+<td class="py-3.5 px-4">
+<div class="font-semibold text-slate-900">Sunita Bai — Child Custody &amp; Maintenance</div>
+<div class="text-[11px] text-slate-500">Family Law (Pro Bono Legal Aid)</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="text-slate-900 font-semibold">Sunita Bai</div>
+<div class="text-[11px] text-slate-500">Bhopal, Madhya Pradesh</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800 border border-red-200">
+                      High
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                      Submitted
+                    </span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 text-slate-400 font-medium">
+                      Unassigned
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-slate-500">Today, 09:15 AM</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3 py-1.5 rounded-lg bg-[#002855] text-white hover:bg-blue-900 font-semibold shadow-sm transition-colors text-xs inline-flex items-center gap-1" onclick="openAssignmentModal('NS-2026-109', 'Sunita Bai — Custody &amp; Maintenance', 'Family Law', 'Sunita Bai', 'Bhopal, MP', 'High', 'Submitted')">
+<span>Inspect &amp; Assign</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+<span>Showing 1 to 5 of 42 cases</span>
+<div class="flex items-center space-x-1">
+<button class="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-600 disabled:opacity-50" disabled="">Previous</button>
+<button class="px-2.5 py-1 rounded border border-[#002855] bg-[#002855] text-white font-semibold">1</button>
+<button class="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">2</button>
+<button class="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">3</button>
+<button class="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">Next</button>
+</div>
+</div>
+</div>
+</section>
+<!-- END: TabContent_Cases -->
+<!-- BEGIN: TabContent_Verifications -->
+<section class="space-y-6 hidden" data-purpose="professional-verifications-view" id="verifications-tab">
+<!-- Header description & Sub-tabs -->
+<div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+<div>
+<h2 class="text-base font-bold text-slate-900">Professional Credential Verification Desk</h2>
+<p class="text-xs text-slate-500 mt-0.5">Validate Bar Council IDs and credentials to grant legal professionals case handling rights.</p>
+</div>
+<div class="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50 text-xs font-semibold">
+<button class="px-3 py-1.5 rounded-md bg-[#002855] text-white shadow-xs" id="subtab-lawyers" onclick="switchVerifSubTab('lawyers')">
+              Advocates &amp; Lawyers (3)
+            </button>
+<button class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900" id="subtab-advisors" onclick="switchVerifSubTab('advisors')">
+              Legal Advisors (2)
+            </button>
+</div>
+</div>
+<!-- Lawyer Verifications List -->
+<div class="space-y-4" id="lawyer-verification-list">
+<!-- Verification Card 1 -->
+<article class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-slate-300 transition-colors">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<!-- Left: Profile Info -->
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-blue-50 text-[#002855] flex items-center justify-center font-bold text-base border border-blue-100 flex-shrink-0">
+                  RN
+                </div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-slate-900">Adv. Rajesh Narang</h3>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#002855] border border-blue-200">
+                      Bar Council of Maharashtra &amp; Goa
+                    </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+<span><strong class="text-slate-700">Bar Enrollment:</strong> MH/2018/431</span>
+<span>•</span>
+<span><strong class="text-slate-700">Practice Exp:</strong> 8 Years (High Court Bombay)</span>
+<span>•</span>
+<span><strong class="text-slate-700">Domains:</strong> Constitutional &amp; Civil, Labour Rights</span>
+</div>
+<div class="mt-2 flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded w-fit border border-emerald-200">
+<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Bar Council Certificate OCR Matches Registered Name &amp; Enrolment Number</span>
+</div>
+</div>
+</div>
+<!-- Right: Verification Action Buttons -->
+<div class="flex items-center gap-2 self-end lg:self-center">
+<button class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors" onclick="toggleRejectRemarks('reject-box-1')">
+                  Reject with Remarks
+                </button>
+<button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors flex items-center gap-1.5" onclick="approveVerification('Adv. Rajesh Narang')">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Approve Verification</span>
+</button>
+</div>
+</div>
+<!-- Expandable Reject Remarks Drawer (Hidden by default) -->
+<div class="hidden mt-4 pt-4 border-t border-slate-200" id="reject-box-1">
+<label class="block text-xs font-medium text-slate-700 mb-1">Reason for Rejection / Document Discrepancy:</label>
+<div class="flex gap-2">
+<input class="flex-1 text-xs rounded-lg border-slate-300 focus:border-rose-500 focus:ring-rose-500" placeholder="e.g. Incomplete Bar ID card photo, Expired bar renewal..." type="text"/>
+<button class="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700" onclick="confirmReject('Adv. Rajesh Narang')">
+                  Send Rejection Notice
+                </button>
+</div>
+</div>
+</article>
+<!-- Verification Card 2 -->
+<article class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-slate-300 transition-colors">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-blue-50 text-[#002855] flex items-center justify-center font-bold text-base border border-blue-100 flex-shrink-0">
+                  SG
+                </div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-slate-900">Adv. Sanjay Gupta</h3>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#002855] border border-blue-200">
+                      Bar Council of Uttar Pradesh
+                    </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+<span><strong class="text-slate-700">Bar Enrollment:</strong> UP/8821/2012</span>
+<span>•</span>
+<span><strong class="text-slate-700">Practice Exp:</strong> 13 Years</span>
+<span>•</span>
+<span><strong class="text-slate-700">Domains:</strong> Civil, Human Rights, Land Disputes</span>
+</div>
+<div class="mt-2 flex items-center gap-2 text-xs text-slate-600 bg-slate-100 px-2.5 py-1 rounded w-fit">
+<span>Uploaded: Certificate of Practice &amp; Aadhar Redacted Copy</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end lg:self-center">
+<button class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors" onclick="toggleRejectRemarks('reject-box-2')">
+                  Reject with Remarks
+                </button>
+<button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors flex items-center gap-1.5" onclick="approveVerification('Adv. Sanjay Gupta')">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Approve Verification</span>
+</button>
+</div>
+</div>
+<div class="hidden mt-4 pt-4 border-t border-slate-200" id="reject-box-2">
+<label class="block text-xs font-medium text-slate-700 mb-1">Reason for Rejection:</label>
+<div class="flex gap-2">
+<input class="flex-1 text-xs rounded-lg border-slate-300 focus:border-rose-500 focus:ring-rose-500" placeholder="Specify missing proof..." type="text"/>
+<button class="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700" onclick="confirmReject('Adv. Sanjay Gupta')">
+                  Send Rejection Notice
+                </button>
+</div>
+</div>
+</article>
+<!-- Verification Card 3 -->
+<article class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-slate-300 transition-colors">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-blue-50 text-[#002855] flex items-center justify-center font-bold text-base border border-blue-100 flex-shrink-0">
+                  KC
+                </div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-slate-900">Adv. Kavita Chandran</h3>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#002855] border border-blue-200">
+                      Bar Council of Tamil Nadu
+                    </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+<span><strong class="text-slate-700">Bar Enrollment:</strong> TN/1094/2019</span>
+<span>•</span>
+<span><strong class="text-slate-700">Practice Exp:</strong> 6 Years (Madras HC)</span>
+<span>•</span>
+<span><strong class="text-slate-700">Domains:</strong> Women &amp; Child Rights, Matrimonial</span>
+</div>
+<div class="mt-2 flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded w-fit border border-emerald-200">
+<span>Automated Bar Registry check verified valid enrollment</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end lg:self-center">
+<button class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors" onclick="toggleRejectRemarks('reject-box-3')">
+                  Reject with Remarks
+                </button>
+<button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors flex items-center gap-1.5" onclick="approveVerification('Adv. Kavita Chandran')">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Approve Verification</span>
+</button>
+</div>
+</div>
+<div class="hidden mt-4 pt-4 border-t border-slate-200" id="reject-box-3">
+<label class="block text-xs font-medium text-slate-700 mb-1">Reason for Rejection:</label>
+<div class="flex gap-2">
+<input class="flex-1 text-xs rounded-lg border-slate-300 focus:border-rose-500 focus:ring-rose-500" placeholder="State reason..." type="text"/>
+<button class="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700" onclick="confirmReject('Adv. Kavita Chandran')">
+                  Send Rejection Notice
+                </button>
+</div>
+</div>
+</article>
+</div>
+<!-- Legal Advisor Verifications List (Shown when advisor sub-tab clicked) -->
+<div class="space-y-4 hidden" id="advisor-verification-list">
+<!-- Advisor Card 1 -->
+<article class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-slate-300 transition-colors">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-indigo-50 text-indigo-800 flex items-center justify-center font-bold text-base border border-indigo-100 flex-shrink-0">
+                  PS
+                </div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-slate-900">Priya Singh</h3>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      Certified Legal Consultant
+                    </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+<span><strong class="text-slate-700">Degree:</strong> LL.M (Constitutional Law), NLSIU</span>
+<span>•</span>
+<span><strong class="text-slate-700">Role:</strong> Documentation &amp; Entitlement Advisor</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end lg:self-center">
+<button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors" onclick="approveVerification('Priya Singh (Legal Advisor)')">
+                  Approve Advisor
+                </button>
+</div>
+</div>
+</article>
+<!-- Advisor Card 2 -->
+<article class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-slate-300 transition-colors">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-indigo-50 text-indigo-800 flex items-center justify-center font-bold text-base border border-indigo-100 flex-shrink-0">
+                  AT
+                </div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-slate-900">Amit Trivedi</h3>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      Public Policy &amp; Land Advisor
+                    </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+<span><strong class="text-slate-700">Experience:</strong> 5 Years Rural Development Legal Aid</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end lg:self-center">
+<button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors" onclick="approveVerification('Amit Trivedi (Legal Advisor)')">
+                  Approve Advisor
+                </button>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- END: TabContent_Verifications -->
+<!-- BEGIN: TabContent_Notifications -->
+<section class="space-y-4 hidden" data-purpose="notification-center" id="notifications-tab">
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<!-- Notification Header -->
+<div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+<div>
+<h2 class="text-base font-bold text-slate-900">Live Case &amp; Operational Notifications</h2>
+<p class="text-xs text-slate-500">Real-time alerts regarding new pro bono applications and advocate case handshakes.</p>
+</div>
+<button class="text-xs font-semibold text-[#002855] hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 transition-colors" onclick="markAllNotificationsRead()">
+              Mark all as read
+            </button>
+</div>
+<!-- Notification Items List -->
+<div class="divide-y divide-slate-100" id="notification-items-container">
+<!-- Alert 1 -->
+<div class="p-4 bg-blue-50/40 hover:bg-slate-50 transition-colors flex items-start gap-4">
+<div class="p-2 rounded-lg bg-indigo-100 text-indigo-700 mt-0.5 flex-shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<p class="text-xs font-semibold text-slate-900">New Pro-Bono case filed: <span class="text-[#002855] font-mono">NS-2026-109</span> (Family Law)</p>
+<span class="text-[11px] text-slate-400">12m ago</span>
+</div>
+<p class="text-xs text-slate-600 mt-0.5">Applicant Sunita Bai submitted documents for child custody assistance. Awaiting initial triage.</p>
+</div>
+<span class="w-2 h-2 rounded-full bg-blue-600 self-center"></span>
+</div>
+<!-- Alert 2 -->
+<div class="p-4 bg-blue-50/40 hover:bg-slate-50 transition-colors flex items-start gap-4">
+<div class="p-2 rounded-lg bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<p class="text-xs font-semibold text-slate-900">Adv. Meera Iyer accepted case <span class="text-[#002855] font-mono">NS-2026-104</span></p>
+<span class="text-[11px] text-slate-400">1h ago</span>
+</div>
+<p class="text-xs text-slate-600 mt-0.5">Lawyer has signed digital acceptance form. Case status transitioned to In Progress.</p>
+</div>
+<span class="w-2 h-2 rounded-full bg-blue-600 self-center"></span>
+</div>
+<!-- Alert 3 -->
+<div class="p-4 bg-blue-50/40 hover:bg-slate-50 transition-colors flex items-start gap-4">
+<div class="p-2 rounded-lg bg-amber-100 text-amber-700 mt-0.5 flex-shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<p class="text-xs font-semibold text-slate-900">New Lawyer Verification submitted: <span class="text-slate-800 font-semibold">Adv. Rajesh Narang</span></p>
+<span class="text-[11px] text-slate-400">3h ago</span>
+</div>
+<p class="text-xs text-slate-600 mt-0.5">Bar Enrollment ID MH/2018/431 submitted for review and activation.</p>
+</div>
+<span class="w-2 h-2 rounded-full bg-blue-600 self-center"></span>
+</div>
+<!-- Alert 4 (Previously read) -->
+<div class="p-4 hover:bg-slate-50 transition-colors flex items-start gap-4 opacity-75">
+<div class="p-2 rounded-lg bg-slate-100 text-slate-600 mt-0.5 flex-shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<p class="text-xs font-semibold text-slate-900">Monthly Pro Bono Compliance Report Generated</p>
+<span class="text-[11px] text-slate-400">Yesterday</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Platform compliance summary ready for National Legal Services Authority audit.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: TabContent_Notifications -->
+</main>
+</div>
+<!-- END: MainContentArea -->
+<!-- BEGIN: AssignmentModalDrawer -->
+<!-- Inspection and Legal Professional Assignment Modal -->
+<div aria-modal="true" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" data-purpose="case-assignment-modal" id="assignment-modal" role="dialog">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+<!-- Modal Header -->
+<div class="bg-[#002855] text-white px-6 py-4 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="p-1.5 rounded bg-white/10">
+<svg class="w-4 h-4 text-blue-200" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h3 class="text-sm font-bold text-white">Case Inspection &amp; Assignment</h3>
+<p class="text-[11px] text-blue-200/80">NyayaSanhita Case Triage Protocol</p>
+</div>
+</div>
+<button class="text-blue-200 hover:text-white p-1 rounded transition-colors" onclick="closeAssignmentModal()">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+<!-- Inspected Case Summary Box -->
+<div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-mono font-bold text-[#002855] bg-blue-100/60 px-2 py-0.5 rounded" id="modal-case-id">NS-2026-104</span>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-semibold bg-red-100 text-red-800 border border-red-200 px-2 py-0.5 rounded-full" id="modal-case-priority">High Priority</span>
+<span class="text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">Pro Bono Eligible</span>
+</div>
+</div>
+<div>
+<h4 class="text-sm font-bold text-slate-900" id="modal-case-title">Sharma vs. Municipal Corp — Land Tenancy</h4>
+<p class="text-xs text-slate-500 mt-0.5" id="modal-case-client">Client: Ramesh Sharma • Patna, Bihar</p>
+</div>
+<div class="text-xs text-slate-600 bg-white p-3 rounded-lg border border-slate-200/80">
+<strong class="text-slate-800 block mb-1">Applicant Grievance Summary:</strong>
+<p id="modal-case-desc">
+              Client seeks immediate legal aid regarding sudden agricultural tenancy eviction without due process under the Land Ceiling &amp; Tenancy Act. Notice issued with 7-day vacate timeframe. Client has no independent income.
+            </p>
+</div>
+</div>
+<!-- Workflow Status Override -->
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Update Workflow Status</label>
+<select class="w-full text-xs rounded-lg border-slate-300 py-2 focus:border-[#002855] focus:ring-[#002855]" id="modal-status-select">
+<option value="Submitted">Submitted</option>
+<option selected="" value="Under Review">Under Review (In Triage)</option>
+<option value="Lawyer Selected">Lawyer Selected</option>
+<option value="Accepted">Accepted by Professional</option>
+<option value="In Progress">In Progress</option>
+<option value="Closed">Closed</option>
+<option value="Rejected">Rejected</option>
+</select>
+</div>
+<!-- Professional Assignment Controls -->
+<div class="space-y-3 pt-2 border-t border-slate-200">
+<label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Assign Verified Legal Professional</label>
+<!-- Type Selector (Segmented Control) -->
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold has-[:checked]:border-[#002855] has-[:checked]:bg-blue-50 has-[:checked]:text-[#002855]">
+<input checked="" class="sr-only" name="prof_type" onchange="updateAssignDropdown('lawyer')" type="radio" value="lawyer"/>
+<span>Advocate / Lawyer</span>
+</label>
+<label class="flex items-center justify-center p-2.5 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold has-[:checked]:border-[#002855] has-[:checked]:bg-blue-50 has-[:checked]:text-[#002855]">
+<input class="sr-only" name="prof_type" onchange="updateAssignDropdown('advisor')" type="radio" value="advisor"/>
+<span>Legal Advisor / Consultant</span>
+</label>
+</div>
+<!-- Professional Select Box -->
+<div class="space-y-1">
+<label class="block text-xs font-medium text-slate-600">Select Professional:</label>
+<select class="w-full text-xs rounded-lg border-slate-300 py-2 focus:border-[#002855] focus:ring-[#002855]" id="assignee-select">
+<option value="meera">Adv. Meera Iyer — Bar ID: D/1429/2015 • Land &amp; Civil Law (4 Active Cases)</option>
+<option value="sanjay">Adv. Sanjay Gupta — Bar ID: UP/8821/2012 • Civil &amp; Human Rights (2 Active Cases)</option>
+<option value="kavita">Adv. Kavita Chandran — Bar ID: TN/1094/2019 • Matrimonial &amp; Civil (1 Active Case)</option>
+</select>
+</div>
+<!-- Remarks / Assignment Notes -->
+<div class="space-y-1">
+<label class="block text-xs font-medium text-slate-600">Assignment Remarks for Professional:</label>
+<textarea class="w-full text-xs rounded-lg border-slate-300 p-2 focus:border-[#002855] focus:ring-[#002855]" id="assignment-notes" placeholder="e.g. Please examine the eviction stay order notice and contact client prior to Friday hearing..." rows="2"></textarea>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-3">
+<button class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-lg hover:bg-slate-200 transition-colors" onclick="closeAssignmentModal()">
+          Cancel
+        </button>
+<button class="px-5 py-2 text-xs font-semibold text-white bg-[#002855] hover:bg-blue-900 rounded-lg shadow-sm transition-colors flex items-center gap-1.5" onclick="saveCaseAssignment()">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Confirm Assignment</span>
+</button>
+</div>
+</div>
+</div>
+<!-- END: AssignmentModalDrawer -->
+<!-- BEGIN: Scripts -->
+<script data-purpose="tab-and-modal-controller">
+    // Switch between Main Tabs (Cases, Verifications, Notifications)
+    function switchMainTab(tabId) {
+      const tabs = ['cases-tab', 'verifications-tab', 'notifications-tab'];
+      const buttons = {
+        'cases-tab': document.getElementById('tab-btn-cases'),
+        'verifications-tab': document.getElementById('tab-btn-verifications'),
+        'notifications-tab': document.getElementById('tab-btn-notifications')
+      };
+
+      tabs.forEach(t => {
+        const el = document.getElementById(t);
+        if (t === tabId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Update Tab Styles
+      Object.keys(buttons).forEach(btnKey => {
+        const btn = buttons[btnKey];
+        if (btnKey === tabId) {
+          btn.className = 'pb-3 border-b-2 border-[#002855] text-[#002855] font-semibold flex items-center gap-2';
+        } else {
+          btn.className = 'pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2';
+        }
+      });
+    }
+
+    // Toggle Verification sub-tabs between Advocates & Legal Advisors
+    function switchVerifSubTab(type) {
+      const lawyerList = document.getElementById('lawyer-verification-list');
+      const advisorList = document.getElementById('advisor-verification-list');
+      const btnLawyer = document.getElementById('subtab-lawyers');
+      const btnAdvisor = document.getElementById('subtab-advisors');
+
+      if (type === 'lawyers') {
+        lawyerList.classList.remove('hidden');
+        advisorList.classList.add('hidden');
+        btnLawyer.className = 'px-3 py-1.5 rounded-md bg-[#002855] text-white shadow-xs';
+        btnAdvisor.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900';
+      } else {
+        lawyerList.classList.add('hidden');
+        advisorList.classList.remove('hidden');
+        btnAdvisor.className = 'px-3 py-1.5 rounded-md bg-[#002855] text-white shadow-xs';
+        btnLawyer.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    // Open Assignment & Inspection Modal with selected case data
+    function openAssignmentModal(caseId, title, category, client, location, priority, currentStatus) {
+      document.getElementById('modal-case-id').innerText = caseId;
+      document.getElementById('modal-case-title').innerText = title + ' — ' + category;
+      document.getElementById('modal-case-client').innerText = 'Client: ' + client + ' • ' + location;
+      
+      const priorityBadge = document.getElementById('modal-case-priority');
+      priorityBadge.innerText = priority + ' Priority';
+      if (priority.toLowerCase() === 'high') {
+        priorityBadge.className = 'text-[10px] font-semibold bg-red-100 text-red-800 border border-red-200 px-2 py-0.5 rounded-full';
+      } else {
+        priorityBadge.className = 'text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full';
+      }
+
+      const modalStatusSelect = document.getElementById('modal-status-select');
+      for (let i = 0; i < modalStatusSelect.options.length; i++) {
+        if (modalStatusSelect.options[i].value.toLowerCase() === currentStatus.toLowerCase()) {
+          modalStatusSelect.selectedIndex = i;
+          break;
+        }
+      }
+
+      document.getElementById('assignment-modal').classList.remove('hidden');
+    }
+
+    function closeAssignmentModal() {
+      document.getElementById('assignment-modal').classList.add('hidden');
+    }
+
+    // Toggle lawyer vs advisor in the assignment dropdown inside the modal
+    function updateAssignDropdown(type) {
+      const select = document.getElementById('assignee-select');
+      select.innerHTML = '';
+      if (type === 'lawyer') {
+        const lawyers = [
+          { val: 'meera', label: 'Adv. Meera Iyer — Bar ID: D/1429/2015 • Land & Civil Law (4 Active Cases)' },
+          { val: 'sanjay', label: 'Adv. Sanjay Gupta — Bar ID: UP/8821/2012 • Civil & Human Rights (2 Active Cases)' },
+          { val: 'kavita', label: 'Adv. Kavita Chandran — Bar ID: TN/1094/2019 • Matrimonial & Civil (1 Active Case)' }
+        ];
+        lawyers.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.val;
+          opt.innerText = l.label;
+          select.appendChild(opt);
+        });
+      } else {
+        const advisors = [
+          { val: 'rohan', label: 'Rohan Das — Legal Advisor • Government Entitlements (2 Active Cases)' },
+          { val: 'priya', label: 'Priya Singh — Legal Advisor • Civil Contracts & Agrarian Policy (1 Active Case)' }
+        ];
+        advisors.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a.val;
+          opt.innerText = a.label;
+          select.appendChild(opt);
+        });
+      }
+    }
+
+    function saveCaseAssignment() {
+      const caseId = document.getElementById('modal-case-id').innerText;
+      const select = document.getElementById('assignee-select');
+      const chosen = select.options[select.selectedIndex].text.split('—')[0].trim();
+      alert(`Assignment Confirmed!\nCase ${caseId} has been successfully assigned to ${chosen}. Notification dispatched.`);
+      closeAssignmentModal();
+    }
+
+    // Toggle rejection box
+    function toggleRejectRemarks(boxId) {
+      const box = document.getElementById(boxId);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function approveVerification(profName) {
+      alert(`Credentials Approved: ${profName} is now authorized to accept pro bono case allocations.`);
+    }
+
+    function confirmReject(profName) {
+      alert(`Rejection note dispatched to ${profName}. Profile marked as Pending Correction.`);
+    }
+
+    function markAllNotificationsRead() {
+      const container = document.getElementById('notification-items-container');
+      const unreadDots = container.querySelectorAll('.bg-blue-600');
+      unreadDots.forEach(dot => dot.remove());
+      const unreadRows = container.querySelectorAll('.bg-blue-50\\/40');
+      unreadRows.forEach(row => {
+        row.classList.remove('bg-blue-50/40');
+        row.classList.add('opacity-75');
+      });
+      alert('All operational alerts marked as read.');
+    }
+  </script>
+<!-- END: Scripts -->
+</body></html>
