@@ -250,6 +250,7 @@ const getMyVerificationStatus = async (userId) => {
     const [rows] = await db.execute(
         `SELECT
             v.verification_id,
+            v.user_id,
             v.verification_type,
             v.document_name,
             v.document_type,
@@ -257,8 +258,16 @@ const getMyVerificationStatus = async (userId) => {
             v.remarks,
             v.rejection_reason,
             v.submitted_at,
-            v.verified_at
+            v.verified_at,
+            l.bar_registration_no,
+            COALESCE(l.specialization, la.specialization) AS specialization,
+            COALESCE(l.years_of_experience, la.years_of_experience) AS years_of_experience,
+            l.court_of_practice,
+            COALESCE(l.city, la.city) AS city,
+            COALESCE(l.state, la.state) AS state
          FROM verification v
+         LEFT JOIN lawyers l ON v.user_id = l.user_id AND v.verification_type = 'Lawyer'
+         LEFT JOIN legal_advisors la ON v.user_id = la.user_id AND v.verification_type = 'Advisor'
          WHERE v.user_id = ?
          ORDER BY v.submitted_at DESC, v.verification_id DESC
          LIMIT 1`,
