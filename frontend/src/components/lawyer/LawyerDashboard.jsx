@@ -49,17 +49,9 @@ export default function LawyerDashboard({ user, logout }) {
     loadData();
   }, [loadData]);
 
-  // When clicking "View Details" on a case row, fetch fresh case details and open Drawer
-  const handleOpenDrawer = async (caseItem) => {
-    try {
-      setSelectedCase(caseItem);
-      const data = await api.getCase(caseItem.case_id);
-      if (data.case) {
-        setSelectedCase(data.case);
-      }
-    } catch (err) {
-      console.error('Failed to fetch full case details:', err);
-    }
+  // When clicking "View Details" on a case row, open Drawer (LawyerCaseDrawer fetches full details)
+  const handleOpenDrawer = (caseItem) => {
+    setSelectedCase(caseItem);
   };
 
   const getInitials = (name) => {
@@ -84,7 +76,15 @@ export default function LawyerDashboard({ user, logout }) {
         />
       )}
 
-      {/* BEGIN: Sidebar */}
+      {/* BEGIN: Dashboard Backdrop Wrapper */}
+      <div
+        id="dashboard-backdrop"
+        className={`flex-1 flex min-h-screen w-full transition-all duration-200 ${
+          selectedCase ? 'filter blur-[1.5px] opacity-70 pointer-events-none select-none' : ''
+        }`}
+        aria-hidden={selectedCase ? 'true' : undefined}
+      >
+        {/* BEGIN: Sidebar */}
       <aside
         className={`w-[260px] bg-[#09152b] text-white flex-shrink-0 flex flex-col justify-between border-r border-slate-800 select-none z-40 transition-transform duration-200 ease-in-out fixed inset-y-0 left-0 lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
@@ -411,6 +411,8 @@ export default function LawyerDashboard({ user, logout }) {
         </main>
       </div>
       {/* END: Main Dashboard Viewport */}
+      </div>
+      {/* END: Dashboard Backdrop Wrapper */}
 
       {/* BEGIN: Case Detail Inspection Drawer Overlay */}
       {selectedCase && (
