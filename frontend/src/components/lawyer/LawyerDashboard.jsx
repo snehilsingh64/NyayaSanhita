@@ -472,7 +472,6 @@ export default function LawyerDashboard({ user, logout }) {
           {activeTab === 'notifications' && (
             <div className="w-full">
               <LawyerNotifications
-                user={user}
                 onViewCase={handleOpenDrawer}
                 onUnreadCountChanged={(count) => setUnreadCount(count)}
               />

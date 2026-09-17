@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { api } from '../../services/api';
 
 const typeMeta = {
@@ -77,13 +77,50 @@ function extractCaseLabel(notification) {
   return `Case #${notification.related_case_id}`;
 }
 
-export default function LawyerNotifications({ user, onViewCase, onUnreadCountChanged }) {
+export default function LawyerNotifications({ onViewCase, onUnreadCountChanged }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'unread' | 'read'
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+
+  const onUnreadCountChangedRef = useRef(onUnreadCountChanged);
+  useEffect(() => {
+    onUnreadCountChangedRef.current = onUnreadCountChanged;
+  }, [onUnreadCountChanged]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchNotifications() {
+      try {
+        const res = await api.notifications();
+        if (!ignore) {
+          const list = res.notifications || [];
+          setNotifications(list);
+          const unreadCount = list.filter((n) => !n.is_read).length;
+          if (onUnreadCountChangedRef.current) {
+            onUnreadCountChangedRef.current(unreadCount);
+          }
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || 'Failed to load notifications.');
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchNotifications();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const loadNotifications = useCallback(async () => {
     try {
@@ -93,19 +130,15 @@ export default function LawyerNotifications({ user, onViewCase, onUnreadCountCha
       const list = res.notifications || [];
       setNotifications(list);
       const unreadCount = list.filter((n) => !n.is_read).length;
-      if (onUnreadCountChanged) {
-        onUnreadCountChanged(unreadCount);
+      if (onUnreadCountChangedRef.current) {
+        onUnreadCountChangedRef.current(unreadCount);
       }
     } catch (err) {
       setError(err.message || 'Failed to load notifications.');
     } finally {
       setLoading(false);
     }
-  }, [onUnreadCountChanged]);
-
-  useEffect(() => {
-    loadNotifications();
-  }, [loadNotifications]);
+  }, []);
 
   // Statistics
   const { total, unread, read } = useMemo(() => {
