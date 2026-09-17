@@ -3,7 +3,7 @@ import { api } from '../../services/api';
 import LawyerCaseload from './LawyerCaseload';
 import LawyerCaseDrawer from './LawyerCaseDrawer';
 import LawyerVerification from './LawyerVerification';
-import NotificationsPanel from '../NotificationsPanel';
+import LawyerNotifications from './LawyerNotifications';
 
 export default function LawyerDashboard({ user, logout }) {
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'verification' | 'notifications'
@@ -49,9 +49,15 @@ export default function LawyerDashboard({ user, logout }) {
     loadData();
   }, [loadData]);
 
-  // When clicking "View Details" on a case row, open Drawer (LawyerCaseDrawer fetches full details)
+  // When clicking "View Details" on a case row or notification, open Drawer (LawyerCaseDrawer fetches full details)
   const handleOpenDrawer = (caseItem) => {
-    setSelectedCase(caseItem);
+    if (caseItem && typeof caseItem === 'object') {
+      const match = cases.find((c) => c.case_id === caseItem.case_id);
+      setSelectedCase(match || caseItem);
+    } else if (typeof caseItem === 'number' || typeof caseItem === 'string') {
+      const match = cases.find((c) => c.case_id === Number(caseItem));
+      setSelectedCase(match || { case_id: Number(caseItem) });
+    }
   };
 
   const getInitials = (name) => {
@@ -306,81 +312,137 @@ export default function LawyerDashboard({ user, logout }) {
             <span className="font-bold text-slate-800 text-sm tracking-tight">NyayaSanhita Portal</span>
           </div>
           <div className="flex items-center gap-2 text-slate-600 font-medium">
-            <svg className="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            {/* Mobile Notification Bell Icon */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('notifications')}
+              className="relative p-1 text-slate-600 lg:hidden"
+              title="Notifications"
+            >
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              {unreadCount > 0 && (
+                <span id="mobile-unread-dot" className="absolute top-0.5 right-0.5 w-2 h-2 bg-rose-600 rounded-full" />
+              )}
+            </button>
+            <svg className="w-4 h-4 text-blue-700 hidden sm:block" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
             </svg>
-            <span className="text-[11px] tracking-wide text-slate-700 font-semibold uppercase">
+            <span className="text-[11px] tracking-wide text-slate-700 font-semibold uppercase hidden sm:inline">
               {isVerified ? 'Verified Lawyer' : verification?.status === 'Pending' ? 'Pending' : verification?.status === 'Rejected' ? 'Rejected' : 'Pending'}
             </span>
           </div>
         </header>
 
         {/* Main Header Bar with Identity */}
-        <div className="bg-white border-b border-slate-200 px-4 sm:px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 mb-0.5 font-medium">
-              <span className="uppercase tracking-wider font-semibold text-blue-700 text-[11px]">
+        {activeTab !== 'notifications' ? (
+          <div className="bg-white border-b border-slate-200 px-4 sm:px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-slate-500 mb-0.5 font-medium">
+                <span className="uppercase tracking-wider font-semibold text-blue-700 text-[11px]">
+                  Lawyer Workspace
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                {activeTab === 'dashboard' ? 'Lawyer Dashboard' : 'Professional Verification'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {activeTab === 'dashboard'
+                  ? 'Manage and review your assigned pro bono matters.'
+                  : 'View and manage your advocate credentials and practice status.'}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4 shrink-0">
+              {/* Notification Bell Icon */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('notifications')}
+                className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition text-slate-600"
+                title="Notifications"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                </svg>
+                {unreadCount > 0 && (
+                  <span id="header-unread-badge" className="absolute -top-1 -right-1 bg-red-500 text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {/* Identity Pill */}
+              <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
+                <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-wider">
+                  {getInitials(user?.full_name)}
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-bold text-slate-900 leading-tight">
+                    Adv. {user?.full_name || 'Lawyer'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 leading-tight">
+                    {verification?.court_of_practice || 'Panel Counsel'}
+                  </div>
+                </div>
+                <span className={`ml-1 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider border ${
+                  isVerified
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                    : verification?.status === 'Pending'
+                    ? 'bg-amber-50 text-amber-700 border-amber-300'
+                    : verification?.status === 'Rejected'
+                    ? 'bg-rose-50 text-rose-700 border-rose-300'
+                    : 'bg-slate-100 text-slate-600 border-slate-300'
+                }`}>
+                  {isVerified ? '[ Verified ]' : verification?.status === 'Pending' ? '[ Pending ]' : verification?.status === 'Rejected' ? '[ Rejected ]' : '[ Pending ]'}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Desktop top bar on Notifications tab matching reference desktop header */
+          <div className="hidden lg:flex bg-white border-b border-slate-200 px-7 py-3 items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="font-semibold text-xs uppercase tracking-wider text-slate-500">
                 Lawyer Workspace
               </span>
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-              {activeTab === 'dashboard' ? 'Lawyer Dashboard' : activeTab === 'verification' ? 'Professional Verification' : 'System Notifications'}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {activeTab === 'dashboard'
-                ? 'Manage and review your assigned pro bono matters.'
-                : activeTab === 'verification'
-                ? 'View and manage your advocate credentials and practice status.'
-                : 'Review notifications and case status alerts.'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4 shrink-0">
-            {/* Notification Bell Icon */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('notifications')}
-              className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition text-slate-600"
-              title="Notifications"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
-                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
-              </svg>
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
-                  {unreadCount}
+              <span className="h-3.5 w-[1px] bg-slate-200"></span>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <span className="font-semibold text-[11px] text-emerald-800 tracking-wide uppercase">
+                  {isVerified ? 'Verified Lawyer' : 'Panel Counsel'}
                 </span>
-              )}
-            </button>
-
-            {/* Identity Pill */}
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
-              <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-wider">
-                {getInitials(user?.full_name)}
               </div>
-              <div className="text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight">
-                  Adv. {user?.full_name || 'Lawyer'}
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                className="relative p-2 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                title="Notifications"
+                onClick={() => setActiveTab('notifications')}
+              >
+                <span className="material-symbols-outlined text-[20px]">notifications</span>
+                {unreadCount > 0 && (
+                  <span id="header-unread-badge" className="absolute top-0 right-0 w-4 h-4 bg-rose-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
+                <div className="flex flex-col items-end text-right">
+                  <span className="font-semibold text-[13px] text-slate-900 leading-tight">
+                    Adv. {user?.full_name || 'Lawyer'}
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-500 tracking-tight tabular-nums leading-tight">
+                    {verification?.bar_registration_no ? `Bar ID: ${verification.bar_registration_no}` : verification?.court_of_practice || 'Panel Counsel'}
+                  </span>
                 </div>
-                <div className="text-[11px] text-slate-500 leading-tight">
-                  {verification?.court_of_practice || 'Panel Counsel'}
+                <div className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white shadow-xs shrink-0 font-bold text-xs">
+                  {getInitials(user?.full_name)}
                 </div>
               </div>
-              <span className={`ml-1 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider border ${
-                isVerified
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                  : verification?.status === 'Pending'
-                  ? 'bg-amber-50 text-amber-700 border-amber-300'
-                  : verification?.status === 'Rejected'
-                  ? 'bg-rose-50 text-rose-700 border-rose-300'
-                  : 'bg-slate-100 text-slate-600 border-slate-300'
-              }`}>
-                {isVerified ? '[ Verified ]' : verification?.status === 'Pending' ? '[ Pending ]' : verification?.status === 'Rejected' ? '[ Rejected ]' : '[ Pending ]'}
-              </span>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Content Area */}
         <main className="p-4 sm:p-7">
@@ -408,8 +470,12 @@ export default function LawyerDashboard({ user, logout }) {
           )}
 
           {activeTab === 'notifications' && (
-            <div className="max-w-4xl">
-              <NotificationsPanel />
+            <div className="w-full">
+              <LawyerNotifications
+                user={user}
+                onViewCase={handleOpenDrawer}
+                onUnreadCountChanged={(count) => setUnreadCount(count)}
+              />
             </div>
           )}
         </main>
