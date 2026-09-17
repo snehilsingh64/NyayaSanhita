@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { api } from '../../services/api';
 import LawyerCaseload from './LawyerCaseload';
 import LawyerCaseDrawer from './LawyerCaseDrawer';
-import VerificationPanel from '../VerificationPanel';
+import LawyerVerification from './LawyerVerification';
 import NotificationsPanel from '../NotificationsPanel';
 
 export default function LawyerDashboard({ user, logout }) {
@@ -398,8 +398,12 @@ export default function LawyerDashboard({ user, logout }) {
           )}
 
           {activeTab === 'verification' && (
-            <div className="max-w-4xl">
-              <VerificationPanel />
+            <div className="w-full">
+              <LawyerVerification
+                user={user}
+                initialVerification={verification}
+                onStatusUpdated={loadData}
+              />
             </div>
           )}
 
