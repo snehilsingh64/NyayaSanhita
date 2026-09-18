@@ -1069,6 +1069,7 @@ export default function AdvisorDashboard({ user, logout }) {
       {selectedCase && (
         <AdvisorCaseDrawer
           caseItem={selectedCase}
+          currentUser={user}
           onClose={() => setSelectedCase(null)}
         />
       )}

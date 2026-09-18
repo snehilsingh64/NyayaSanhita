@@ -1,26 +1,54 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import AdvisorCaseCommunication from './AdvisorCaseCommunication';
 
-export default function AdvisorCaseDrawer({ caseItem, onClose }) {
-  const [details, setDetails] = useState(caseItem);
+export default function AdvisorCaseDrawer({
+  caseItem: initialCase,
+  currentUser,
+  onClose,
+}) {
+  const caseId = initialCase?.case_id;
+
+  const [caseDetails, setCaseDetails] = useState(initialCase || null);
+  const [history, setHistory] = useState([]);
+  const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Fetch full case details, history, and WhatsApp contacts in parallel
   useEffect(() => {
-    if (!caseItem?.case_id) return;
-
+    if (!caseId) return;
     let isMounted = true;
-    const fetchFullDetails = async () => {
+
+    const loadFullCaseData = async () => {
       try {
         setLoading(true);
         setError('');
-        const res = await api.getCase(caseItem.case_id);
-        if (isMounted && res?.case) {
-          setDetails(res.case);
+
+        const [caseRes, historyRes, contactsRes] = await Promise.allSettled([
+          api.getCase(caseId),
+          api.caseStatusHistory(caseId),
+          api.whatsappContacts(caseId),
+        ]);
+
+        if (!isMounted) return;
+
+        if (caseRes.status === 'fulfilled' && caseRes.value?.case) {
+          setCaseDetails(caseRes.value.case);
+        } else if (caseRes.status === 'rejected') {
+          setError(caseRes.reason?.message || 'Unable to fetch extended case details.');
+        }
+
+        if (historyRes.status === 'fulfilled') {
+          setHistory(historyRes.value?.history || []);
+        }
+
+        if (contactsRes.status === 'fulfilled') {
+          setContacts(contactsRes.value?.contacts || []);
         }
       } catch (err) {
         if (isMounted) {
-          setError(err.message || 'Unable to fetch extended case details.');
+          setError(err.message || 'Failed to load case data.');
         }
       } finally {
         if (isMounted) {
@@ -29,16 +57,25 @@ export default function AdvisorCaseDrawer({ caseItem, onClose }) {
       }
     };
 
-    fetchFullDetails();
+    loadFullCaseData();
 
     return () => {
       isMounted = false;
     };
-  }, [caseItem?.case_id]);
+  }, [caseId]);
 
-  if (!caseItem) return null;
+  // Handle ESC key to close drawer
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
-  const currentCase = details || caseItem;
+  if (!initialCase) return null;
+
+  const currentCase = caseDetails || initialCase;
   const isConfidential = Boolean(currentCase.is_confidential);
   const isClosed = currentCase.status === 'Closed';
 
@@ -55,152 +92,529 @@ export default function AdvisorCaseDrawer({ caseItem, onClose }) {
     }
   };
 
-  const locationText = [currentCase.district, currentCase.state].filter(Boolean).join(', ') || '—';
+  const formatDateTime = (dateStr) => {
+    if (!dateStr) return '—';
+    try {
+      const d = new Date(dateStr);
+      const datePart = d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+      const timePart = d.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      return `${datePart}, ${timePart}`;
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const locationText =
+    [currentCase.district, currentCase.state].filter(Boolean).join(', ') || '—';
+
+  // Status styling helpers
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'In Progress':
+        return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'Accepted':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'Under Review':
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+      case 'Closed':
+        return 'bg-surface-container text-secondary border-outline-variant/30';
+      default:
+        return 'bg-surface-container-high text-on-surface border-outline-variant/30';
+    }
+  };
+
+  const getStatusDotClass = (status) => {
+    switch (status) {
+      case 'In Progress':
+        return 'bg-blue-600 ring-blue-50';
+      case 'Accepted':
+        return 'bg-emerald-600 ring-emerald-50';
+      case 'Under Review':
+        return 'bg-amber-600 ring-amber-50';
+      case 'Closed':
+        return 'bg-secondary ring-surface-container';
+      default:
+        return 'bg-secondary ring-surface-container';
+    }
+  };
+
+  const getPriorityTextColor = (priority) => {
+    switch (priority) {
+      case 'High':
+        return 'text-rose-700';
+      case 'Medium':
+        return 'text-amber-700';
+      default:
+        return 'text-on-surface';
+    }
+  };
+
+  const getPriorityBadgeClass = (priority) => {
+    switch (priority) {
+      case 'High':
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+      case 'Medium':
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+      default:
+        return 'bg-surface-container text-secondary border-outline-variant/30';
+    }
+  };
+
+  const getStatusTextColor = (status) => {
+    switch (status) {
+      case 'In Progress':
+        return 'text-blue-700';
+      case 'Accepted':
+        return 'text-emerald-700';
+      case 'Under Review':
+        return 'text-amber-700';
+      case 'Closed':
+        return 'text-secondary';
+      default:
+        return 'text-secondary';
+    }
+  };
+
+  // WhatsApp contacts helpers (plain derived variables, no conditional hook calls)
+  const clientContact = contacts.find((c) => c.role === 'Client') || null;
+  const lawyerContact = contacts.find((c) => c.role === 'Lawyer') || null;
+
+  const advisorDisplayName =
+    currentUser?.full_name || currentCase.advisor_name || 'Legal Advisor';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+      {/* Scrim / Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-on-surface/45 backdrop-blur-[1.5px] transition-opacity cursor-pointer z-40"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Slide-over panel */}
-      <div className="relative w-full max-w-xl bg-white h-full shadow-2xl z-10 flex flex-col overflow-y-auto">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-outline-variant/30 flex items-center justify-between bg-surface-container-low/50">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-xs text-secondary tracking-wider uppercase">
-                {currentCase.case_number}
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                  isClosed
-                    ? 'bg-surface-container text-secondary border border-outline-variant/30'
-                    : currentCase.status === 'In Progress'
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                    : currentCase.status === 'Accepted'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                }`}
-              >
-                {currentCase.status}
-              </span>
-            </div>
-            <h2 className="text-lg font-bold text-on-surface mt-1 leading-snug">
-              {currentCase.case_title}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors"
-            title="Close Drawer"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-
-        {/* Content Body */}
-        <div className="p-6 flex-1 flex flex-col gap-6">
-          {/* Advisory Notice Banner */}
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-surface-container border border-outline-variant/25 text-secondary">
-            <span className="material-symbols-outlined text-[18px] shrink-0 text-secondary">lock</span>
-            <p className="text-xs leading-relaxed">
-              <strong className="text-on-surface font-semibold">Confidential Case Record:</strong>{' '}
-              You are reviewing this matter as an assigned Legal Advisor in read-only consultation mode.
-            </p>
-          </div>
-
-          {loading && (
-            <div className="text-xs text-secondary flex items-center gap-2 py-2">
-              <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
-              Updating case details from server...
-            </div>
-          )}
-
-          {error && (
-            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              {error}
-            </div>
-          )}
-
-          {/* Key Attributes */}
-          <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-surface-container-low/40 border border-outline-variant/20">
-            <div>
-              <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Category</span>
-              <p className="text-sm font-semibold text-on-surface mt-0.5">{currentCase.case_category || '—'}</p>
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Priority</span>
-              <p className="text-sm font-semibold text-on-surface mt-0.5">
-                <span
-                  className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                    currentCase.priority === 'High'
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                      : currentCase.priority === 'Medium'
-                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                      : 'bg-surface-container text-secondary border border-outline-variant/30'
-                  }`}
-                >
-                  {currentCase.priority || 'Medium'} Priority
+      {/* Slide-over Inspection & Communication Drawer */}
+      <section
+        aria-label="Case inspection and communication"
+        className="fixed inset-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[880px] xl:w-[960px] bg-surface z-50 flex flex-col shadow-2xl lg:border-l border-outline-variant/40"
+      >
+        {/* ======================= DRAWER HEADER ======================= */}
+        <header className="bg-surface-container-lowest border-b border-outline-variant/30 shrink-0">
+          <div className="px-4 sm:px-6 lg:px-7 pt-4 pb-4 flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="material-symbols-outlined text-[14px]">visibility</span> Case Inspection · Advisory Access
                 </span>
-              </p>
+                {isConfidential && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+                    id="confidential-badge"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">lock</span> Confidential Case
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(
+                    currentCase.status
+                  )}`}
+                  id="header-status-badge"
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      currentCase.status === 'Accepted'
+                        ? 'bg-emerald-600'
+                        : currentCase.status === 'In Progress'
+                        ? 'bg-blue-600'
+                        : currentCase.status === 'Under Review'
+                        ? 'bg-amber-600'
+                        : 'bg-secondary'
+                    }`}
+                  />
+                  {currentCase.status}
+                </span>
+                <span
+                  className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getPriorityBadgeClass(
+                    currentCase.priority
+                  )}`}
+                  id="header-priority-badge"
+                >
+                  {currentCase.priority ? `${currentCase.priority} Priority` : 'Priority'}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close inspection"
+                  onClick={onClose}
+                  className="flex items-center gap-1 p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[22px]">close</span>
+                  <span className="text-xs font-semibold sm:hidden">Close</span>
+                </button>
+              </div>
             </div>
-            <div>
-              <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Location</span>
-              <p className="text-sm font-semibold text-on-surface mt-0.5">{locationText}</p>
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Submitted Date</span>
-              <p className="text-sm font-semibold text-on-surface mt-0.5">
-                {formatDisplayDate(currentCase.submission_date)}
+
+            {/* Case identity */}
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-bold text-[15px] tracking-[0.06em] text-blue-800 tabular-nums">
+                  {currentCase.case_number}
+                </span>
+                <h2 className="text-xl sm:text-[22px] font-bold text-on-surface tracking-tight leading-snug">
+                  {currentCase.case_title}
+                </h2>
+              </div>
+              <p className="text-xs text-secondary">
+                Case record is restricted to authorised participants. Case status is maintained by the administrator
+                and the assigned lawyer and is read-only for advisors.
               </p>
             </div>
           </div>
 
-          {/* Description */}
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Case Description</span>
-            <div className="p-4 rounded-xl bg-white border border-outline-variant/30 text-sm text-on-surface leading-relaxed whitespace-pre-wrap min-h-[100px]">
-              {currentCase.case_description || 'No detailed description provided for this matter.'}
-            </div>
-          </div>
-
-          {/* Client & Confidentiality Info */}
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Access &amp; Confidentiality</span>
-            <div className="p-3 rounded-lg border border-outline-variant/20 bg-surface-container-low/30 text-xs text-secondary flex items-center justify-between">
-              <span>Confidentiality Status:</span>
-              <span className="font-semibold text-on-surface">
-                {isConfidential ? 'Confidential Case Record' : 'Standard Pro Bono Record'}
+          {/* Case meta strip */}
+          <div className="px-4 sm:px-6 lg:px-7 pb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-3.5 border-t border-outline-variant/20 pt-4">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Category</span>
+              <span className="text-[13px] font-semibold text-on-surface mt-0.5">
+                {currentCase.case_category || '—'}
               </span>
             </div>
-            {currentCase.admin_remarks && (
-              <div className="p-3 rounded-lg border border-outline-variant/20 bg-surface-container-low/30 text-xs text-secondary flex flex-col gap-1 mt-1">
-                <span className="font-semibold text-on-surface">Admin Remarks:</span>
-                <p className="text-secondary">{currentCase.admin_remarks}</p>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Priority</span>
+              <span className={`text-[13px] font-semibold mt-0.5 ${getPriorityTextColor(currentCase.priority)}`}>
+                {currentCase.priority || 'Medium'}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Current Status</span>
+              <span className={`text-[13px] font-semibold mt-0.5 ${getStatusTextColor(currentCase.status)}`}>
+                {currentCase.status || 'Submitted'}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">District &amp; State</span>
+              <span className="text-[13px] font-semibold text-on-surface mt-0.5 truncate" title={locationText}>
+                {locationText}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Submitted</span>
+              <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                {formatDisplayDate(currentCase.submission_date)}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Last Updated</span>
+              <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                {formatDisplayDate(currentCase.last_updated)}
+              </span>
+            </div>
+            {isClosed && (
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Closed Date</span>
+                <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                  {formatDisplayDate(currentCase.closed_date)}
+                </span>
               </div>
             )}
           </div>
+        </header>
+
+        {/* ======================= DRAWER BODY ======================= */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-7 py-5 flex flex-col gap-5" id="drawer-body">
+          {error && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">error</span>
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* 1. CASE DESCRIPTION */}
+          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[20px] text-secondary">description</span>
+              <h3 className="text-sm font-bold text-on-surface uppercase tracking-wider">Case Description</h3>
+            </div>
+            <div className="rounded-lg bg-surface-container-low border border-outline-variant/25 p-4">
+              <p className="text-sm text-on-surface leading-relaxed whitespace-pre-wrap">
+                {currentCase.case_description || 'No detailed description provided for this matter.'}
+              </p>
+            </div>
+          </section>
+
+          {/* 2. CASE PARTICIPANTS */}
+          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[20px] text-secondary">groups</span>
+                <h3 className="text-sm font-bold text-on-surface uppercase tracking-wider">
+                  Authorised Case Participants
+                </h3>
+              </div>
+              <span className="text-[11px] text-secondary">
+                From the case record · visible to participants of this case only
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {/* Client */}
+              <div className="rounded-lg border border-outline-variant/30 bg-surface-container-low/60 p-4 flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Client</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+                    Petitioner
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-on-surface mt-1 truncate">
+                  {currentCase.client_name || 'Pro bono applicant'}
+                </span>
+                <span className="text-[11px] text-secondary">Pro bono applicant</span>
+              </div>
+
+              {/* Assigned Lawyer */}
+              <div className="rounded-lg border border-outline-variant/30 bg-surface-container-low/60 p-4 flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Assigned Lawyer</span>
+                  <span className="px-2 py-0.5 rounded-full bg-surface-container border border-outline-variant/30 text-secondary text-[10px] font-semibold">
+                    Counsel
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-on-surface mt-1 truncate">
+                  {currentCase.lawyer_name || 'Unassigned'}
+                </span>
+                <span className="text-[11px] text-secondary">
+                  {currentCase.lawyer_name ? 'Pro bono appointed counsel' : 'Awaiting assignment'}
+                </span>
+              </div>
+
+              {/* Legal Advisor (current user) */}
+              <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4 flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">
+                    Legal Advisor (You)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700 text-[10px] font-semibold">
+                    Advisory
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-on-surface mt-1 truncate">
+                  {advisorDisplayName}
+                </span>
+                <span className="text-[11px] text-secondary">Assigned legal advisor</span>
+              </div>
+            </div>
+            <p className="text-[11px] text-secondary flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[14px]">lock</span>
+              Confidential case information. Participant details come from this case record and are not shared outside it.
+            </p>
+          </section>
+
+          {/* 3. ADMINISTRATOR REMARKS */}
+          <section className="rounded-xl border border-amber-200 bg-amber-50/70 shadow-sm p-5 sm:p-6 flex flex-col gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[20px] text-amber-700">info</span>
+                <h3 className="text-sm font-bold text-amber-900 uppercase tracking-wider">Administrator Remarks</h3>
+              </div>
+              <span className="text-[11px] font-semibold text-amber-800">Read-only</span>
+            </div>
+            {currentCase.admin_remarks ? (
+              <p className="text-sm text-amber-900 leading-relaxed whitespace-pre-wrap">
+                {currentCase.admin_remarks}
+              </p>
+            ) : (
+              <p className="text-sm text-amber-900/80 italic">No administrator remarks available.</p>
+            )}
+          </section>
+
+          {/* 4. CASE STATUS HISTORY */}
+          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[20px] text-secondary">history</span>
+                <h3 className="text-sm font-bold text-on-surface uppercase tracking-wider">Case Status History</h3>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container border border-outline-variant/30 text-secondary text-[11px] font-semibold">
+                <span className="material-symbols-outlined text-[13px]">lock</span> Read-only record
+              </span>
+            </div>
+
+            {loading && history.length === 0 ? (
+              <div className="py-6 flex items-center justify-center text-xs text-secondary gap-2">
+                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                <span>Loading status history...</span>
+              </div>
+            ) : history.length === 0 ? (
+              <p className="text-sm text-secondary italic py-4">No status history available for this matter.</p>
+            ) : (
+              <ol className="flex flex-col">
+                {history.map((h, index) => {
+                  const isLast = index === history.length - 1;
+                  return (
+                    <li
+                      key={h.history_id || index}
+                      className={`relative pl-7 pb-5 border-l ${
+                        isLast ? 'border-transparent pb-0' : 'border-outline-variant/40'
+                      }`}
+                    >
+                      <span
+                        className={`absolute -left-[5px] top-1 w-2.5 h-2.5 rounded-full ${getStatusDotClass(
+                          h.new_status
+                        )}`}
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {h.old_status && (
+                          <>
+                            <span className="px-2 py-0.5 rounded-full bg-surface-container text-secondary border border-outline-variant/30 text-[11px] font-semibold">
+                              {h.old_status}
+                            </span>
+                            <span className="material-symbols-outlined text-[15px] text-secondary">
+                              arrow_forward
+                            </span>
+                          </>
+                        )}
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(
+                            h.new_status
+                          )}`}
+                        >
+                          {h.new_status}
+                        </span>
+                        <span className="text-[11px] text-secondary tabular-nums ml-auto">
+                          {formatDateTime(h.updated_at)}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-secondary mt-1.5">
+                        Updated by{' '}
+                        <span className="font-semibold text-on-surface">
+                          {h.updated_by_name || 'System'}
+                        </span>
+                        {h.status_changed_by_role && (
+                          <span className="ml-1 px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant/20 text-[10px] font-semibold uppercase tracking-wide">
+                            {h.status_changed_by_role}
+                          </span>
+                        )}
+                      </p>
+                      {h.remarks && (
+                        <p className="text-[12px] text-on-surface mt-1.5 leading-relaxed whitespace-pre-wrap">
+                          {h.remarks}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+
+          {/* 5. CASE COMMUNICATION */}
+          <AdvisorCaseCommunication
+            caseId={caseId}
+            caseNumber={currentCase.case_number}
+            currentUser={currentUser}
+            participants={{
+              client_user_id: currentCase.client_id,
+              client_name: currentCase.client_name,
+              lawyer_user_id: currentCase.lawyer_id,
+              lawyer_name: currentCase.lawyer_name,
+            }}
+            contacts={contacts}
+          />
+
+          {/* 6. WHATSAPP CONTACT */}
+          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-5 sm:p-6 flex flex-col gap-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[20px] text-emerald-700">chat</span>
+              <h3 className="text-sm font-bold text-on-surface uppercase tracking-wider">WhatsApp Contact</h3>
+            </div>
+            <p className="text-xs text-secondary leading-relaxed max-w-2xl">
+              Use WhatsApp for document and evidence exchange and for any communication that needs to happen outside
+              NyayaSanhita. WhatsApp conversations take place outside this portal and are not stored in the case record.
+            </p>
+
+            {clientContact || lawyerContact ? (
+              <div className="flex flex-col sm:flex-row gap-3" id="whatsapp-available">
+                {clientContact && (
+                  <a
+                    className="flex-1 flex items-center gap-3 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors"
+                    href={clientContact.whatsapp_url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">chat</span>
+                    </span>
+                    <span className="flex flex-col min-w-0">
+                      <span className="text-[13px] font-bold text-on-surface">WhatsApp Client</span>
+                      <span className="text-[11px] text-secondary truncate">
+                        {clientContact.full_name}
+                      </span>
+                    </span>
+                    <span className="material-symbols-outlined text-[18px] text-secondary ml-auto shrink-0">
+                      open_in_new
+                    </span>
+                  </a>
+                )}
+                {lawyerContact && (
+                  <a
+                    className="flex-1 flex items-center gap-3 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors"
+                    href={lawyerContact.whatsapp_url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">chat</span>
+                    </span>
+                    <span className="flex flex-col min-w-0">
+                      <span className="text-[13px] font-bold text-on-surface">WhatsApp Lawyer</span>
+                      <span className="text-[11px] text-secondary truncate">
+                        {lawyerContact.full_name}
+                      </span>
+                    </span>
+                    <span className="material-symbols-outlined text-[18px] text-secondary ml-auto shrink-0">
+                      open_in_new
+                    </span>
+                  </a>
+                )}
+              </div>
+            ) : (
+              <div
+                className="flex flex-col items-center justify-center gap-1.5 py-8 px-4 text-center rounded-lg bg-surface-container-low border border-dashed border-outline-variant/40"
+                id="whatsapp-unavailable"
+              >
+                <span className="material-symbols-outlined text-[26px] text-secondary">phone_disabled</span>
+                <h4 className="text-sm font-bold text-on-surface">No WhatsApp contact on record</h4>
+                <p className="text-xs text-secondary max-w-sm">
+                  No WhatsApp number has been recorded for the participants of this case. Continue in the case
+                  conversation above.
+                </p>
+              </div>
+            )}
+          </section>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-outline-variant/30 bg-surface-container-low/30 flex items-center justify-between">
-          <span className="text-[11px] text-secondary">
-            Screen 1 Inspection View · Read-only
-          </span>
+        {/* ======================= DRAWER FOOTER ======================= */}
+        <footer className="shrink-0 border-t border-outline-variant/30 bg-surface-container-lowest px-4 sm:px-6 lg:px-7 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-secondary text-[11px] sm:text-xs min-w-0">
+            <span className="material-symbols-outlined text-[16px] shrink-0">lock</span>
+            <span className="truncate">Confidential case information · advisory access only</span>
+          </div>
           <button
             type="button"
+            aria-label="Close inspection"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shadow-sm"
+            className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-sm transition-all shrink-0"
           >
-            Close
+            Close inspection
           </button>
-        </div>
-      </div>
+        </footer>
+      </section>
     </div>
   );
 }
