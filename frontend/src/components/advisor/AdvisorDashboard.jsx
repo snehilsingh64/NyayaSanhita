@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { api } from '../../services/api';
 import AdvisorCaseDrawer from './AdvisorCaseDrawer';
 
@@ -10,6 +10,10 @@ export default function AdvisorDashboard({ user, logout }) {
   const [selectedCase, setSelectedCase] = useState(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
+  // States for Loading, Error, and Empty
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   // Filter and pagination state
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -17,10 +21,44 @@ export default function AdvisorDashboard({ user, logout }) {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
 
+  const fetchDashboardData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [casesRes, verifRes, unreadRes] = await Promise.allSettled([
+        api.assignedCases(),
+        api.myVerificationStatus(),
+        api.unreadNotifications(),
+      ]);
+
+      if (casesRes.status === 'fulfilled') {
+        setCases(casesRes.value.cases || []);
+      } else {
+        if (casesRes.reason?.status === 404 || casesRes.reason?.message?.includes('not found')) {
+          setCases([]);
+        } else {
+          setError(casesRes.reason?.message || "Couldn't load your assigned matters");
+        }
+      }
+
+      if (verifRes.status === 'fulfilled') {
+        setVerification(verifRes.value.verification || null);
+      }
+
+      if (unreadRes.status === 'fulfilled') {
+        setUnreadCount(unreadRes.value.notifications?.length || 0);
+      }
+    } catch (err) {
+      setError(err.message || "Couldn't load your assigned matters");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let ignore = false;
 
-    const loadDashboardData = async () => {
+    const init = async () => {
       try {
         const [casesRes, verifRes, unreadRes] = await Promise.allSettled([
           api.assignedCases(),
@@ -33,7 +71,11 @@ export default function AdvisorDashboard({ user, logout }) {
         if (casesRes.status === 'fulfilled') {
           setCases(casesRes.value.cases || []);
         } else {
-          setCases([]);
+          if (casesRes.reason?.status === 404 || casesRes.reason?.message?.includes('not found')) {
+            setCases([]);
+          } else {
+            setError(casesRes.reason?.message || "Couldn't load your assigned matters");
+          }
         }
 
         if (verifRes.status === 'fulfilled') {
@@ -43,19 +85,34 @@ export default function AdvisorDashboard({ user, logout }) {
         if (unreadRes.status === 'fulfilled') {
           setUnreadCount(unreadRes.value.notifications?.length || 0);
         }
-      } catch {
+      } catch (err) {
         if (!ignore) {
-          setCases([]);
+          setError(err.message || "Couldn't load your assigned matters");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
         }
       }
     };
 
-    loadDashboardData();
+    init();
 
     return () => {
       ignore = true;
     };
   }, []);
+
+  const handleRetry = () => {
+    fetchDashboardData();
+  };
+
+  const effectiveState = useMemo(() => {
+    if (loading) return 'loading';
+    if (error) return 'error';
+    if (cases.length === 0) return 'empty';
+    return 'loaded';
+  }, [loading, error, cases.length]);
 
   // Verification calculations
   const isVerified = verification?.status === 'Verified' || user?.is_verified === 1;
@@ -429,10 +486,82 @@ export default function AdvisorDashboard({ user, logout }) {
               </div>
             )}
 
+            {/* ============================= LOADING STATE ============================= */}
+            {effectiveState === 'loading' && (
+              <div className="flex flex-col gap-6" id="view-loading">
+                {/* Profile Skeleton */}
+                <div className="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-6 flex flex-col gap-5">
+                  <div className="h-4 w-56 rounded bg-[#dde9ff] animate-pulse" />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                    <div className="h-12 rounded-lg bg-[#dde9ff] animate-pulse" />
+                    <div className="h-12 rounded-lg bg-[#dde9ff] animate-pulse" />
+                    <div className="h-12 rounded-lg bg-[#dde9ff] animate-pulse" />
+                    <div className="h-12 rounded-lg bg-[#dde9ff] animate-pulse" />
+                    <div className="h-12 rounded-lg bg-[#dde9ff] animate-pulse" />
+                  </div>
+                </div>
+                {/* 4 KPI Cards Skeleton */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="h-28 rounded-xl bg-[#dde9ff] animate-pulse" />
+                  <div className="h-28 rounded-xl bg-[#dde9ff] animate-pulse" />
+                  <div className="h-28 rounded-xl bg-[#dde9ff] animate-pulse" />
+                  <div className="h-28 rounded-xl bg-[#dde9ff] animate-pulse" />
+                </div>
+                {/* Assigned Matters Skeleton */}
+                <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-6 flex flex-col gap-3">
+                  <div className="h-5 w-40 rounded bg-[#dde9ff] animate-pulse mb-2" />
+                  <div className="h-14 rounded-lg bg-[#dde9ff] animate-pulse" />
+                  <div className="h-14 rounded-lg bg-[#dde9ff] animate-pulse" />
+                  <div className="h-14 rounded-lg bg-[#dde9ff] animate-pulse" />
+                  <div className="h-14 rounded-lg bg-[#dde9ff] animate-pulse" />
+                </div>
+              </div>
+            )}
+
+            {/* ============================= EMPTY STATE ============================= */}
+            {effectiveState === 'empty' && (
+              <div className="flex flex-col gap-6" id="view-empty">
+                <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm flex flex-col items-center justify-center gap-3 py-20 px-6 text-center">
+                  <span className="w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant/20 flex items-center justify-center text-secondary">
+                    <span className="material-symbols-outlined text-[28px]">folder_off</span>
+                  </span>
+                  <h3 className="text-base font-bold text-on-surface">No Assigned Matters</h3>
+                  <p className="text-sm text-secondary max-w-sm">
+                    Cases assigned to you for legal guidance will appear here.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* ============================= ERROR STATE ============================= */}
+            {effectiveState === 'error' && (
+              <div className="flex flex-col gap-6" id="view-error">
+                <div className="bg-surface-container-lowest rounded-xl border border-rose-200 shadow-sm flex flex-col items-center justify-center gap-3 py-20 px-6 text-center">
+                  <span className="w-14 h-14 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                    <span className="material-symbols-outlined text-[28px]">error_outline</span>
+                  </span>
+                  <h3 className="text-base font-bold text-on-surface">
+                    Couldn&apos;t load your assigned matters
+                  </h3>
+                  <p className="text-sm text-secondary max-w-sm">
+                    Something went wrong while fetching your cases. Please try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="mt-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-sm transition-all flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">refresh</span> Retry
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* ============================= LOADED STATE ============================= */}
-            <div className="flex flex-col gap-6" id="view-loaded">
-              {/* IDENTITY STRIP */}
-              <div className="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden p-6 flex flex-col gap-5">
+            {effectiveState === 'loaded' && (
+              <div className="flex flex-col gap-6" id="view-loaded">
+                {/* IDENTITY STRIP */}
+                <div className="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden p-6 flex flex-col gap-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <span className="material-symbols-outlined text-[20px] text-secondary">
@@ -931,6 +1060,7 @@ export default function AdvisorDashboard({ user, logout }) {
                 </div>
               </footer>
             </div>
+          )}
           </div>
         </main>
       </div>
