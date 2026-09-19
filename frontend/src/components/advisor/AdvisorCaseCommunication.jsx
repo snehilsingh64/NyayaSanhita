@@ -197,7 +197,7 @@ export default function AdvisorCaseCommunication({
     if (!dateStr) return '';
     try {
       const d = new Date(dateStr);
-      return d.toLocaleTimeString('en-IN', {
+      return d.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true,

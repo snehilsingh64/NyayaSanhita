@@ -148,7 +148,7 @@ export default function AdvisorCaseDrawer({
         month: 'short',
         year: 'numeric',
       });
-      const timePart = d.toLocaleTimeString('en-IN', {
+      const timePart = d.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true,
@@ -235,6 +235,26 @@ export default function AdvisorCaseDrawer({
   const clientContact = contacts.find((c) => c.role === 'Client') || null;
   const lawyerContact = contacts.find((c) => c.role === 'Lawyer') || null;
 
+  const getContactPhoneDisplay = (contact) => {
+    if (!contact) return '';
+    if (contact.phone) {
+      const p = String(contact.phone).replace(/\D/g, '');
+      if (p.length === 10) return ` · +91 ${p.slice(0, 5)} ${p.slice(5)}`;
+      return ` · +${p}`;
+    }
+    if (contact.whatsapp_url) {
+      const match = contact.whatsapp_url.match(/wa\.me\/(\d+)/);
+      if (match && match[1]) {
+        const num = match[1];
+        if (num.startsWith('91') && num.length === 12) {
+          return ` · +91 ${num.slice(2, 7)} ${num.slice(7)}`;
+        }
+        return ` · +${num}`;
+      }
+    }
+    return '';
+  };
+
   const advisorDisplayName =
     currentUser?.full_name || currentCase?.advisor_name || 'Legal Advisor';
 
@@ -250,7 +270,7 @@ export default function AdvisorCaseDrawer({
       {/* Slide-over Inspection & Communication Drawer */}
       <section
         aria-label="Case inspection and communication"
-        className="fixed inset-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[880px] xl:w-[960px] bg-surface z-50 flex flex-col shadow-2xl lg:border-l border-outline-variant/40"
+        className="fixed inset-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[880px] xl:w-[960px] bg-surface z-50 flex flex-col shadow-2xl lg:border-l border-outline-variant/40 w-full max-w-full overflow-x-hidden"
       >
         {/* ======================= DRAWER HEADER ======================= */}
         <header className="bg-surface-container-lowest border-b border-outline-variant/30 shrink-0">
@@ -296,7 +316,7 @@ export default function AdvisorCaseDrawer({
               </button>
             </div>
           ) : (
-            /* Loaded Header (Screen 2 Part 1) */
+            /* Loaded Header (Screen 2 Part 1 & Part 3) */
             <>
               <div className="px-4 sm:px-6 lg:px-7 pt-4 pb-4 flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
@@ -306,7 +326,7 @@ export default function AdvisorCaseDrawer({
                     </span>
                     {isConfidential && (
                       <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+                        className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
                         id="confidential-badge"
                       >
                         <span className="material-symbols-outlined text-[14px]">lock</span> Confidential Case
@@ -343,27 +363,39 @@ export default function AdvisorCaseDrawer({
                     </span>
                     <button
                       type="button"
-                      aria-label="Close inspection"
+                      aria-label="Close case record"
                       onClick={onClose}
                       className="flex items-center gap-1 p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors"
                     >
-                      <span className="material-symbols-outlined text-[22px]">close</span>
+                      <span className="material-symbols-outlined text-[20px]">close</span>
                       <span className="text-xs font-semibold sm:hidden">Close</span>
                     </button>
                   </div>
                 </div>
 
+                {/* Confidential badge on mobile */}
+                {isConfidential && (
+                  <div className="sm:hidden">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+                      id="confidential-badge-mobile"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">lock</span> Confidential Case
+                    </span>
+                  </div>
+                )}
+
                 {/* Case identity */}
                 <div className="flex flex-col gap-1 case-detail">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-bold text-[15px] tracking-[0.06em] text-blue-800 tabular-nums">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="font-bold text-[15px] sm:text-base tracking-[0.05em] text-blue-800 tabular-nums">
                       {currentCase.case_number}
                     </span>
-                    <h2 className="text-xl sm:text-[22px] font-bold text-on-surface tracking-tight leading-snug">
+                    <h2 className="text-xl sm:text-[22px] font-bold text-on-surface tracking-tight leading-snug mt-0.5 sm:mt-0">
                       {currentCase.case_title}
                     </h2>
                   </div>
-                  <p className="text-xs text-secondary">
+                  <p className="text-xs text-secondary leading-relaxed">
                     Case record is restricted to authorised participants. Case status is maintained by the administrator
                     and the assigned lawyer and is read-only for advisors.
                   </p>
@@ -374,44 +406,44 @@ export default function AdvisorCaseDrawer({
               <div className="px-4 sm:px-6 lg:px-7 pb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-3.5 border-t border-outline-variant/20 pt-4 case-detail">
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Category</span>
-                  <span className="text-[13px] font-semibold text-on-surface mt-0.5">
+                  <span className="text-[13px] font-bold sm:font-semibold text-on-surface mt-0.5">
                     {currentCase.case_category || '—'}
                   </span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Priority</span>
-                  <span className={`text-[13px] font-semibold mt-0.5 ${getPriorityTextColor(currentCase.priority)}`}>
+                  <span className={`text-[13px] font-bold sm:font-semibold mt-0.5 ${getPriorityTextColor(currentCase.priority)}`}>
                     {currentCase.priority || 'Medium'}
                   </span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Current Status</span>
-                  <span className={`text-[13px] font-semibold mt-0.5 ${getStatusTextColor(currentCase.status)}`}>
+                  <span className={`text-[13px] font-bold sm:font-semibold mt-0.5 ${getStatusTextColor(currentCase.status)}`}>
                     {currentCase.status || 'Submitted'}
                   </span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">District &amp; State</span>
-                  <span className="text-[13px] font-semibold text-on-surface mt-0.5 truncate" title={locationText}>
+                  <span className="text-[13px] font-bold sm:font-semibold text-on-surface mt-0.5 truncate" title={locationText}>
                     {locationText}
                   </span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Submitted</span>
-                  <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                  <span className="text-[13px] font-bold sm:font-semibold text-on-surface mt-0.5 tabular-nums">
                     {formatDisplayDate(currentCase.submission_date)}
                   </span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Last Updated</span>
-                  <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                  <span className="text-[13px] font-bold sm:font-semibold text-on-surface mt-0.5 tabular-nums">
                     {formatDisplayDate(currentCase.last_updated)}
                   </span>
                 </div>
                 {isClosed && (
                   <div className="flex flex-col">
                     <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">Closed Date</span>
-                    <span className="text-[13px] font-semibold text-on-surface mt-0.5 tabular-nums">
+                    <span className="text-[13px] font-bold sm:font-semibold text-on-surface mt-0.5 tabular-nums">
                       {formatDisplayDate(currentCase.closed_date)}
                     </span>
                   </div>
@@ -620,25 +652,27 @@ export default function AdvisorCaseDrawer({
                               h.new_status
                             )}`}
                           />
-                          <div className="flex flex-wrap items-center gap-2">
-                            {h.old_status && (
-                              <>
-                                <span className="px-2 py-0.5 rounded-full bg-surface-container text-secondary border border-outline-variant/30 text-[11px] font-semibold">
-                                  {h.old_status}
-                                </span>
-                                <span className="material-symbols-outlined text-[15px] text-secondary">
-                                  arrow_forward
-                                </span>
-                              </>
-                            )}
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(
-                                h.new_status
-                              )}`}
-                            >
-                              {h.new_status}
-                            </span>
-                            <span className="text-[11px] text-secondary tabular-nums ml-auto">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {h.old_status && (
+                                <>
+                                  <span className="px-2 py-0.5 rounded-full bg-surface-container text-secondary border border-outline-variant/30 text-[11px] font-semibold">
+                                    {h.old_status}
+                                  </span>
+                                  <span className="material-symbols-outlined text-[15px] text-secondary">
+                                    arrow_forward
+                                  </span>
+                                </>
+                              )}
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(
+                                  h.new_status
+                                )}`}
+                              >
+                                {h.new_status}
+                              </span>
+                            </div>
+                            <span className="text-[11px] text-secondary tabular-nums sm:ml-auto self-end sm:self-auto">
                               {formatDateTime(h.updated_at)}
                             </span>
                           </div>
@@ -648,13 +682,13 @@ export default function AdvisorCaseDrawer({
                               {h.updated_by_name || 'System'}
                             </span>
                             {h.status_changed_by_role && (
-                              <span className="ml-1 px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant/20 text-[10px] font-semibold uppercase tracking-wide">
+                              <span className="ml-1.5 px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/25 text-[10px] font-semibold uppercase tracking-wide text-secondary">
                                 {h.status_changed_by_role}
                               </span>
                             )}
                           </p>
                           {h.remarks && (
-                            <p className="text-[12px] text-on-surface mt-1.5 leading-relaxed whitespace-pre-wrap">
+                            <p className="text-[12px] text-on-surface mt-1.5 leading-relaxed whitespace-pre-wrap break-words">
                               {h.remarks}
                             </p>
                           )}
@@ -695,18 +729,18 @@ export default function AdvisorCaseDrawer({
                   <div className="flex flex-col sm:flex-row gap-3" id="whatsapp-available">
                     {clientContact && (
                       <a
-                        className="flex-1 flex items-center gap-3 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors"
+                        className="flex-1 flex items-center gap-3.5 px-4 py-3.5 rounded-xl border border-emerald-300/80 bg-emerald-50/50 hover:bg-emerald-100/60 transition-colors shadow-xs"
                         href={clientContact.whatsapp_url}
                         rel="noopener noreferrer"
                         target="_blank"
                       >
-                        <span className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[18px]">chat</span>
+                        <span className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <span className="material-symbols-outlined text-[20px]">chat</span>
                         </span>
                         <span className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-bold text-on-surface">WhatsApp Client</span>
-                          <span className="text-[11px] text-secondary truncate">
-                            {clientContact.full_name}
+                          <span className="text-[13px] font-bold text-on-surface leading-tight">WhatsApp Client</span>
+                          <span className="text-[11px] text-secondary truncate mt-0.5">
+                            {clientContact.full_name}{getContactPhoneDisplay(clientContact)}
                           </span>
                         </span>
                         <span className="material-symbols-outlined text-[18px] text-secondary ml-auto shrink-0">
@@ -716,18 +750,18 @@ export default function AdvisorCaseDrawer({
                     )}
                     {lawyerContact && (
                       <a
-                        className="flex-1 flex items-center gap-3 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors"
+                        className="flex-1 flex items-center gap-3.5 px-4 py-3.5 rounded-xl border border-emerald-300/80 bg-emerald-50/50 hover:bg-emerald-100/60 transition-colors shadow-xs"
                         href={lawyerContact.whatsapp_url}
                         rel="noopener noreferrer"
                         target="_blank"
                       >
-                        <span className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[18px]">chat</span>
+                        <span className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <span className="material-symbols-outlined text-[20px]">chat</span>
                         </span>
                         <span className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-bold text-on-surface">WhatsApp Lawyer</span>
-                          <span className="text-[11px] text-secondary truncate">
-                            {lawyerContact.full_name}
+                          <span className="text-[13px] font-bold text-on-surface leading-tight">WhatsApp Lawyer</span>
+                          <span className="text-[11px] text-secondary truncate mt-0.5">
+                            {lawyerContact.full_name}{getContactPhoneDisplay(lawyerContact)}
                           </span>
                         </span>
                         <span className="material-symbols-outlined text-[18px] text-secondary ml-auto shrink-0">
@@ -738,12 +772,12 @@ export default function AdvisorCaseDrawer({
                   </div>
                 ) : (
                   <div
-                    className="flex flex-col items-center justify-center gap-1.5 py-8 px-4 text-center rounded-lg bg-surface-container-low border border-dashed border-outline-variant/40"
+                    className="flex flex-col items-center justify-center gap-1.5 py-10 px-6 text-center rounded-xl bg-surface-container-low/50 border border-outline-variant/30"
                     id="whatsapp-unavailable"
                   >
-                    <span className="material-symbols-outlined text-[26px] text-secondary">phone_disabled</span>
+                    <span className="material-symbols-outlined text-[28px] text-secondary mb-1">phone_disabled</span>
                     <h4 className="text-sm font-bold text-on-surface">No WhatsApp contact on record</h4>
-                    <p className="text-xs text-secondary max-w-sm">
+                    <p className="text-xs text-secondary max-w-md">
                       No WhatsApp number has been recorded for the participants of this case. Continue in the case
                       conversation above.
                     </p>
@@ -762,11 +796,11 @@ export default function AdvisorCaseDrawer({
           </div>
           <button
             type="button"
-            aria-label="Close inspection"
+            aria-label="Close case record"
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-sm transition-all shrink-0"
           >
-            Close inspection
+            Close case record
           </button>
         </footer>
       </section>
