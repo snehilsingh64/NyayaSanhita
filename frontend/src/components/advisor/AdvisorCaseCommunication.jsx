@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { api } from '../../services/api';
 
 export default function AdvisorCaseCommunication({
@@ -7,6 +7,7 @@ export default function AdvisorCaseCommunication({
   currentUser,
   participants,
   contacts: propContacts = [],
+  isCaseClosed = false,
 }) {
   const [messages, setMessages] = useState([]);
   const [fetchedContacts, setFetchedContacts] = useState([]);
@@ -14,47 +15,69 @@ export default function AdvisorCaseCommunication({
   const [messageText, setMessageText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState('');
+  const [sendError, setSendError] = useState('');
+  const [failedMessage, setFailedMessage] = useState(null);
+  const [fetchError, setFetchError] = useState('');
   const messagesContainerRef = useRef(null);
 
   const contacts = propContacts && propContacts.length > 0 ? propContacts : fetchedContacts;
 
-  // Load messages and contacts
+  // Explicit retry or refetch invoked from user actions
+  const loadMessages = useCallback(async () => {
+    if (!caseId) return;
+    try {
+      setLoading(true);
+      setFetchError('');
+      const promises = [api.messages(caseId)];
+      if (!propContacts || propContacts.length === 0) {
+        promises.push(api.whatsappContacts(caseId));
+      }
+
+      const [messagesData, contactsData] = await Promise.all(promises);
+      setMessages(messagesData.messages || []);
+      if (contactsData?.contacts) {
+        setFetchedContacts(contactsData.contacts);
+      }
+    } catch (err) {
+      setFetchError(err.message || 'Failed to load case communication.');
+    } finally {
+      setLoading(false);
+    }
+  }, [caseId, propContacts]);
+
+  // Initial load on mount or caseId change
   useEffect(() => {
     if (!caseId) return;
-    let isMounted = true;
+    let ignore = false;
 
-    const loadMessages = async () => {
+    const init = async () => {
       try {
-        setError('');
-        setLoading(true);
         const promises = [api.messages(caseId)];
         if (!propContacts || propContacts.length === 0) {
           promises.push(api.whatsappContacts(caseId));
         }
-
         const [messagesData, contactsData] = await Promise.all(promises);
-        if (!isMounted) return;
+        if (ignore) return;
 
         setMessages(messagesData.messages || []);
         if (contactsData?.contacts) {
           setFetchedContacts(contactsData.contacts);
         }
       } catch (err) {
-        if (isMounted) {
-          setError(err.message || 'Failed to load case communication.');
+        if (!ignore) {
+          setFetchError(err.message || 'Failed to load case communication.');
         }
       } finally {
-        if (isMounted) {
+        if (!ignore) {
           setLoading(false);
         }
       }
     };
 
-    loadMessages();
+    init();
 
     return () => {
-      isMounted = false;
+      ignore = true;
     };
   }, [caseId, propContacts]);
 
@@ -94,6 +117,12 @@ export default function AdvisorCaseCommunication({
     return 'client';
   }, [userSelectedParty, clientContact, lawyerContact]);
 
+  // Clear sendError when switching active party
+  const handleSelectParty = (party) => {
+    setUserSelectedParty(party);
+    setSendError('');
+  };
+
   // Scroll to bottom when messages or active party changes
   useEffect(() => {
     if (messagesContainerRef.current) {
@@ -121,26 +150,46 @@ export default function AdvisorCaseCommunication({
     });
   }, [messages, currentReceiver, currentUser?.user_id]);
 
-  const handleSendMessage = async (e) => {
-    e?.preventDefault();
-    if (!currentReceiver?.user_id || !messageText.trim() || sending) return;
+  const handleSendMessage = async (textOverride, receiverIdOverride) => {
+    const text = (textOverride !== undefined ? textOverride : messageText).trim();
+    const receiverId = Number(receiverIdOverride || currentReceiver?.user_id);
+    if (!receiverId || !text || sending) return;
 
     try {
       setSending(true);
-      setError('');
+      setSendError('');
+
       await api.sendMessage(caseId, {
-        receiverId: Number(currentReceiver.user_id),
-        messageText: messageText.trim(),
+        receiverId,
+        messageText: text,
       });
+
+      // Clear only upon confirmed success
       setMessageText('');
+      setFailedMessage(null);
 
       // Refresh messages list
       const updated = await api.messages(caseId);
       setMessages(updated.messages || []);
     } catch (err) {
-      setError(err.message || 'Failed to send message.');
+      setSendError(
+        err.message ||
+          "The message couldn't be delivered to this case thread. Check your connection and send it again."
+      );
+      setFailedMessage({ text, receiverId });
+      if (!messageText) {
+        setMessageText(text);
+      }
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleRetrySend = () => {
+    if (failedMessage) {
+      handleSendMessage(failedMessage.text, failedMessage.receiverId);
+    } else if (messageText.trim()) {
+      handleSendMessage(messageText.trim(), currentReceiver?.user_id);
     }
   };
 
@@ -202,7 +251,7 @@ export default function AdvisorCaseCommunication({
                 <button
                   type="button"
                   id="party-btn-client"
-                  onClick={() => setUserSelectedParty('client')}
+                  onClick={() => handleSelectParty('client')}
                   className={`px-3.5 py-1.5 rounded text-xs transition-all whitespace-nowrap ${
                     activeParty === 'client'
                       ? 'font-semibold bg-slate-900 text-white shadow-sm'
@@ -216,7 +265,7 @@ export default function AdvisorCaseCommunication({
                 <button
                   type="button"
                   id="party-btn-lawyer"
-                  onClick={() => setUserSelectedParty('lawyer')}
+                  onClick={() => handleSelectParty('lawyer')}
                   className={`px-3.5 py-1.5 rounded text-xs transition-all whitespace-nowrap ${
                     activeParty === 'lawyer'
                       ? 'font-semibold bg-slate-900 text-white shadow-sm'
@@ -255,12 +304,36 @@ export default function AdvisorCaseCommunication({
         className="p-5 sm:p-6 flex flex-col gap-4 bg-surface-container-low/30 min-h-[280px] max-h-[420px] overflow-y-auto"
         id="thread-region"
       >
+        {/* STATE 3: Loading messages (7_desktop_loading_messages.png) */}
         {loading ? (
-          <div className="flex flex-col gap-4 py-8 items-center justify-center text-secondary text-xs">
-            <span className="material-symbols-outlined animate-spin text-[24px]">progress_activity</span>
-            <span>Loading case messages...</span>
+          <div className="flex flex-col gap-4" id="thread-loading">
+            <div className="flex flex-col gap-1.5 max-w-[78%]">
+              <div className="h-3 w-40 rounded skeleton" />
+              <div className="h-14 rounded-xl skeleton" />
+            </div>
+            <div className="flex flex-col gap-1.5 max-w-[78%] self-end items-end w-[70%]">
+              <div className="h-3 w-36 rounded skeleton" />
+              <div className="h-16 rounded-xl skeleton w-full" />
+            </div>
+            <div className="flex flex-col gap-1.5 max-w-[78%]">
+              <div className="h-3 w-32 rounded skeleton" />
+              <div className="h-12 rounded-xl skeleton" />
+            </div>
+          </div>
+        ) : fetchError ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-secondary">
+            <span className="material-symbols-outlined text-[24px] text-rose-600">error_outline</span>
+            <p className="text-xs text-rose-800">{fetchError}</p>
+            <button
+              type="button"
+              onClick={loadMessages}
+              className="mt-1 px-3 py-1.5 text-xs font-semibold rounded bg-slate-900 text-white hover:bg-slate-800 transition-colors"
+            >
+              Retry
+            </button>
           </div>
         ) : threadMessages.length === 0 ? (
+          /* STATE 4: Empty conversation (8_desktop_empty_conversation.png) */
           <div className="flex flex-col items-center justify-center gap-2 py-14 text-center" id="thread-empty">
             <span className="w-12 h-12 rounded-full bg-surface-container border border-outline-variant/25 flex items-center justify-center text-secondary">
               <span className="material-symbols-outlined text-[24px]">chat_bubble</span>
@@ -268,7 +341,7 @@ export default function AdvisorCaseCommunication({
             <h4 className="text-sm font-bold text-on-surface">No messages yet</h4>
             <p className="text-xs text-secondary max-w-xs">
               Start the conversation with{' '}
-              <span className="font-semibold text-on-surface">
+              <span className="font-semibold text-on-surface" id="empty-party-name">
                 {currentReceiver?.full_name || (activeParty === 'client' ? 'Client' : 'Assigned Lawyer')}
               </span>{' '}
               about this case. Messages are text only.
@@ -342,62 +415,90 @@ export default function AdvisorCaseCommunication({
         )}
       </div>
 
-      {/* Composer */}
+      {/* Composer or Closed notice */}
       <div className="p-4 sm:p-5 border-t border-outline-variant/20 bg-surface-container-lowest flex flex-col gap-2.5">
-        {error && (
-          <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
-            <span className="material-symbols-outlined text-[18px] text-rose-700 shrink-0">error_outline</span>
-            <div className="flex-1">{error}</div>
-          </div>
-        )}
-
-        <div className="flex items-end gap-2.5">
-          <div className="flex-1 min-w-0">
-            <label className="sr-only" htmlFor="message-input">
-              Message
-            </label>
-            <textarea
-              id="message-input"
-              rows={2}
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSendMessage();
-                }
-              }}
-              placeholder={
-                activeParty === 'client'
-                  ? 'Write a message to the client about this case…'
-                  : 'Write a message to the assigned lawyer about this case…'
-              }
-              className="w-full resize-none px-3.5 py-2.5 rounded-lg border border-outline-variant/40 bg-surface text-sm text-on-surface placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleSendMessage}
-            disabled={sending || !messageText.trim()}
-            className="px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all flex items-center gap-1.5 shrink-0"
-          >
-            {sending ? (
-              <>
-                <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
-                <span>Sending…</span>
-              </>
-            ) : (
-              <>
-                <span className="material-symbols-outlined text-[16px]">send</span>
-                <span>Send</span>
-              </>
+        {isCaseClosed ? (
+          <p className="text-xs text-secondary bg-surface-container-low border border-outline-variant/30 rounded-md px-3.5 py-2.5">
+            This case is closed. New messages can no longer be sent.
+          </p>
+        ) : (
+          <>
+            {/* STATE 5: Send error banner (9_desktop_send_error.png) */}
+            {sendError && (
+              <div
+                className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-rose-50 border border-rose-200"
+                id="send-error-banner"
+              >
+                <span className="material-symbols-outlined text-[18px] text-rose-700 shrink-0">
+                  error_outline
+                </span>
+                <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                  <p className="text-[12px] font-semibold text-rose-900">Message not sent</p>
+                  <p className="text-[11px] text-rose-800/90 leading-relaxed">
+                    {sendError}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRetrySend}
+                  className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 transition-all shrink-0"
+                >
+                  Retry
+                </button>
+              </div>
             )}
-          </button>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-secondary">
-          <span className="material-symbols-outlined text-[14px]">text_fields</span>
-          Text messages only. Case documents and evidence are exchanged outside the portal.
-        </div>
+
+            <div className="flex items-end gap-2.5">
+              <div className="flex-1 min-w-0">
+                <label className="sr-only" htmlFor="message-input">
+                  Message
+                </label>
+                <textarea
+                  id="message-input"
+                  rows={2}
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }
+                  }}
+                  placeholder={
+                    activeParty === 'client'
+                      ? 'Write a message to the client about this case…'
+                      : 'Write a message to the assigned lawyer about this case…'
+                  }
+                  className="w-full resize-none px-3.5 py-2.5 rounded-lg border border-outline-variant/40 bg-surface text-sm text-on-surface placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSendMessage()}
+                disabled={sending || !messageText.trim()}
+                className="px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all flex items-center gap-1.5 shrink-0"
+              >
+                {sending ? (
+                  <>
+                    <span className="material-symbols-outlined animate-spin text-[16px]">
+                      progress_activity
+                    </span>
+                    <span>Sending…</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[16px]">send</span>
+                    <span>Send</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] text-secondary">
+              <span className="material-symbols-outlined text-[14px]">text_fields</span>
+              Text messages only. Case documents and evidence are exchanged outside the portal.
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
