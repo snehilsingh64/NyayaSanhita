@@ -10,7 +10,7 @@ export default function LawyerCaseload({
   onRetry,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'ACTIVE' | 'UNDER REVIEW' | 'CLOSED'
+  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'ACTION REQUIRED' | 'ACTIVE' | 'UNDER REVIEW' | 'CLOSED'
   const [priorityFilter, setPriorityFilter] = useState('ALL'); // 'ALL' | 'High' | 'Medium' | 'Low'
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -26,15 +26,18 @@ export default function LawyerCaseload({
     const highPriority = cases.filter((c) => c.priority === 'High').length;
     const closed = cases.filter((c) => c.status === 'Closed').length;
     const underReview = cases.filter((c) => c.status === 'Under Review').length;
+    const actionRequired = cases.filter((c) => c.status === 'Lawyer Selected').length;
 
-    return { total, active, highPriority, closed, underReview };
+    return { total, active, highPriority, closed, underReview, actionRequired };
   }, [cases]);
 
   // Filtered cases based on search and filters
   const filteredCases = useMemo(() => {
     return cases.filter((item) => {
       // Status filter
-      if (statusFilter === 'ACTIVE') {
+      if (statusFilter === 'ACTION REQUIRED') {
+        if (item.status !== 'Lawyer Selected') return false;
+      } else if (statusFilter === 'ACTIVE') {
         if (item.status === 'Closed' || item.status === 'Rejected') return false;
       } else if (statusFilter === 'UNDER REVIEW') {
         if (item.status !== 'Under Review') return false;
@@ -356,6 +359,20 @@ export default function LawyerCaseload({
                 }`}
               >
                 ALL ({kpiCounts.total})
+              </button>
+              <button
+                type="button"
+                id="filter-action-required"
+                onClick={() => { setStatusFilter('ACTION REQUIRED'); setCurrentPage(1); }}
+                className={`px-3 py-1 rounded-md transition ${
+                  statusFilter === 'ACTION REQUIRED'
+                    ? 'bg-amber-700 text-white shadow-sm font-bold'
+                    : kpiCounts.actionRequired > 0
+                    ? 'text-amber-700 font-bold hover:text-amber-900'
+                    : 'hover:text-slate-900'
+                }`}
+              >
+                ACTION REQUIRED ({kpiCounts.actionRequired})
               </button>
               <button
                 type="button"

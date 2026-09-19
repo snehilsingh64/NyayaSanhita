@@ -309,7 +309,7 @@ const updateCaseStatus = async (
         await connection.beginTransaction();
 
         const [caseRows] = await connection.execute(
-            `SELECT status
+            `SELECT status, admin_remarks
              FROM cases
              WHERE case_id = ?
              FOR UPDATE`,
@@ -322,6 +322,13 @@ const updateCaseStatus = async (
         }
 
         const previousStatus = caseRows[0].status;
+        const currentAdminRemarks = caseRows[0].admin_remarks;
+
+        // Admin updates admin_remarks on the cases table.
+        // Lawyer status updates preserve existing Admin remarks intact on the cases table.
+        const newAdminRemarks = updatedByRole === 'Admin'
+            ? (adminRemarks !== undefined ? adminRemarks : currentAdminRemarks)
+            : currentAdminRemarks;
 
         await connection.execute(
             `UPDATE cases
@@ -333,7 +340,7 @@ const updateCaseStatus = async (
                     ELSE NULL
                 END
              WHERE case_id = ?`,
-            [status, adminRemarks || null, status, caseId]
+            [status, newAdminRemarks, status, caseId]
         );
 
         if (previousStatus !== status) {

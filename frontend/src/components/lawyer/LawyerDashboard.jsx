@@ -490,6 +490,7 @@ export default function LawyerDashboard({ user, logout }) {
           currentUser={user}
           verification={verification}
           onClose={() => setSelectedCase(null)}
+          onCaseUpdated={loadData}
         />
       )}
       {/* END: Case Detail Inspection Drawer Overlay */}

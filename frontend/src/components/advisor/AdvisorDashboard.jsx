@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { api } from '../../services/api';
 import AdvisorCaseDrawer from './AdvisorCaseDrawer';
+import AdvisorVerification from './AdvisorVerification';
+import AdvisorCasesScreen from './AdvisorCasesScreen';
 
 export default function AdvisorDashboard({ user, logout }) {
   const [activeNav, setActiveNav] = useState('dashboard'); // 'dashboard' | 'cases' | 'verification' | 'notifications'
@@ -272,6 +274,7 @@ export default function AdvisorDashboard({ user, logout }) {
           <nav className="flex flex-col px-3 py-4 gap-1.5">
             <button
               type="button"
+              id="nav-dashboard"
               aria-current={activeNav === 'dashboard' ? 'page' : undefined}
               onClick={() => {
                 setActiveNav('dashboard');
@@ -295,17 +298,23 @@ export default function AdvisorDashboard({ user, logout }) {
 
             <button
               type="button"
+              id="nav-my-cases"
+              aria-current={activeNav === 'cases' ? 'page' : undefined}
               onClick={() => {
-                setActiveNav('dashboard');
+                setActiveNav('cases');
                 setMobileSidebarOpen(false);
-                // Scroll to assigned matters section if on dashboard
-                document.getElementById('assigned-matters-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-secondary hover:bg-surface-container hover:text-on-surface transition-colors font-medium text-[13px] whitespace-nowrap ${
-                activeNav === 'cases' ? 'bg-surface-container text-on-surface' : ''
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left font-semibold text-[13px] shadow-sm whitespace-nowrap transition-colors ${
+                activeNav === 'cases'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-secondary hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              <span className="material-symbols-outlined text-[20px] shrink-0 text-secondary">
+              <span
+                className={`material-symbols-outlined text-[20px] shrink-0 ${
+                  activeNav === 'cases' ? 'text-emerald-400' : 'text-secondary'
+                }`}
+              >
                 folder_shared
               </span>
               <span className="whitespace-nowrap">My Cases</span>
@@ -313,15 +322,23 @@ export default function AdvisorDashboard({ user, logout }) {
 
             <button
               type="button"
+              id="nav-verification"
+              aria-current={activeNav === 'verification' ? 'page' : undefined}
               onClick={() => {
                 setActiveNav('verification');
                 setMobileSidebarOpen(false);
               }}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-secondary hover:bg-surface-container hover:text-on-surface transition-colors font-medium text-[13px] whitespace-nowrap ${
-                activeNav === 'verification' ? 'bg-surface-container text-on-surface' : ''
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left font-semibold text-[13px] shadow-sm whitespace-nowrap transition-colors ${
+                activeNav === 'verification'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-secondary hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              <span className="material-symbols-outlined text-[20px] shrink-0 text-secondary">
+              <span
+                className={`material-symbols-outlined text-[20px] shrink-0 ${
+                  activeNav === 'verification' ? 'text-emerald-400' : 'text-secondary'
+                }`}
+              >
                 verified_user
               </span>
               <span className="whitespace-nowrap">Verification</span>
@@ -329,6 +346,7 @@ export default function AdvisorDashboard({ user, logout }) {
 
             <button
               type="button"
+              id="nav-notifications"
               onClick={() => {
                 setActiveNav('notifications');
                 setMobileSidebarOpen(false);
@@ -389,14 +407,32 @@ export default function AdvisorDashboard({ user, logout }) {
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border ${
               isVerified
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-amber-50 border-amber-200 text-amber-800'
+                : verification?.status === 'Rejected'
+                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                : verification?.status === 'Pending'
+                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                : 'bg-surface-container border-outline-variant/30 text-secondary'
             }`}
           >
             <span
-              className={`w-1.5 h-1.5 rounded-full ${isVerified ? 'bg-emerald-600' : 'bg-amber-600'}`}
+              className={`w-1.5 h-1.5 rounded-full ${
+                isVerified
+                  ? 'bg-emerald-600'
+                  : verification?.status === 'Rejected'
+                  ? 'bg-rose-600'
+                  : verification?.status === 'Pending'
+                  ? 'bg-amber-600'
+                  : 'bg-secondary'
+              }`}
             />
             <span className="font-semibold text-[11px] tracking-wide uppercase">
-              {isVerified ? 'Verified Advisor' : 'Verification Pending'}
+              {isVerified
+                ? 'Verified Advisor'
+                : verification?.status === 'Rejected'
+                ? 'Verification Rejected'
+                : verification?.status === 'Pending'
+                ? 'Verification Pending'
+                : 'Not Submitted'}
             </span>
           </div>
         </header>
@@ -404,69 +440,20 @@ export default function AdvisorDashboard({ user, logout }) {
         {/* CONTENT */}
         <main className="w-full pt-6 lg:pt-20 px-4 sm:px-6 lg:px-8 pb-12 bg-surface flex-1">
           <div className="max-w-7xl mx-auto flex flex-col gap-6">
-            {/* TITLE BAR */}
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-outline-variant/20">
-              <div className="flex flex-col">
-                <span className="font-semibold text-xs uppercase tracking-wider text-blue-700">
-                  Legal Advisor Workspace
-                </span>
-                <h1 className="text-2xl font-bold text-on-surface tracking-tight leading-tight mt-1">
-                  Legal Advisor Dashboard
-                </h1>
-                <p className="text-sm text-secondary mt-1 max-w-xl">
-                  Review your assigned matters and provide case-specific legal guidance.
-                </p>
-              </div>
-              <div className="flex items-center gap-5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveNav('notifications')}
-                  className="relative p-2 text-secondary hover:text-on-surface transition-colors flex items-center justify-center rounded-full hover:bg-surface-container"
-                  title="Notifications"
-                >
-                  <span className="material-symbols-outlined text-[22px]">notifications</span>
-                  {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-4 h-4 bg-error rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-xs">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
-                <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
-                  <div className="flex flex-col items-end text-right">
-                    <span className="font-semibold text-[13px] text-on-surface leading-tight">
-                      {advisorName}
-                    </span>
-                    <span className="text-[11px] font-medium text-secondary tracking-tight leading-tight">
-                      Legal Advisor
-                    </span>
-                  </div>
-                  <div className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white shadow-sm shrink-0">
-                    <span className="material-symbols-outlined text-[18px]">person</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* TAB INTEGRATION NOTICES (for non-dashboard tabs) */}
+            {/* TAB: VERIFICATION */}
             {activeNav === 'verification' && (
-              <div className="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-blue-600">verified_user</span>
-                  <span className="text-sm text-on-surface font-medium">
-                    Advisor Verification center integration point. Status:{' '}
-                    <strong>{verificationStatusText}</strong>.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveNav('dashboard')}
-                  className="text-xs text-blue-600 font-semibold hover:underline"
-                >
-                  Return to Dashboard
-                </button>
-              </div>
+              <AdvisorVerification
+                user={user}
+                unreadCount={unreadCount}
+                onNotificationClick={() => setActiveNav('notifications')}
+                onVerificationUpdated={(updatedVerif) => {
+                  setVerification(updatedVerif);
+                  fetchDashboardData();
+                }}
+              />
             )}
 
+            {/* TAB: NOTIFICATIONS */}
             {activeNav === 'notifications' && (
               <div className="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -486,7 +473,62 @@ export default function AdvisorDashboard({ user, logout }) {
               </div>
             )}
 
-            {/* ============================= LOADING STATE ============================= */}
+            {/* TAB: CASES (Screen 4) */}
+            {activeNav === 'cases' && (
+              <AdvisorCasesScreen
+                user={user}
+                unreadCount={unreadCount}
+                onNavigate={setActiveNav}
+              />
+            )}
+
+            {/* TAB: DASHBOARD */}
+            {activeNav !== 'verification' && activeNav !== 'notifications' && activeNav !== 'cases' && (
+              <>
+                {/* TITLE BAR */}
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-outline-variant/20">
+                  <div className="flex flex-col">
+                    <span className="font-semibold text-xs uppercase tracking-wider text-blue-700">
+                      Legal Advisor Workspace
+                    </span>
+                    <h1 className="text-2xl font-bold text-on-surface tracking-tight leading-tight mt-1">
+                      Legal Advisor Dashboard
+                    </h1>
+                    <p className="text-sm text-secondary mt-1 max-w-xl">
+                      Review your assigned matters and provide case-specific legal guidance.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setActiveNav('notifications')}
+                      className="relative p-2 text-secondary hover:text-on-surface transition-colors flex items-center justify-center rounded-full hover:bg-surface-container"
+                      title="Notifications"
+                    >
+                      <span className="material-symbols-outlined text-[22px]">notifications</span>
+                      {unreadCount > 0 && (
+                        <span className="absolute top-1 right-1 w-4 h-4 bg-error rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-xs">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </button>
+                    <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
+                      <div className="flex flex-col items-end text-right">
+                        <span className="font-semibold text-[13px] text-on-surface leading-tight">
+                          {advisorName}
+                        </span>
+                        <span className="text-[11px] font-medium text-secondary tracking-tight leading-tight">
+                          Legal Advisor
+                        </span>
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <span className="material-symbols-outlined text-[18px]">person</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ============================= LOADING STATE ============================= */}
             {effectiveState === 'loading' && (
               <div className="flex flex-col gap-6" id="view-loading">
                 {/* Profile Skeleton */}
@@ -1061,6 +1103,8 @@ export default function AdvisorDashboard({ user, logout }) {
               </footer>
             </div>
           )}
+              </>
+            )}
           </div>
         </main>
       </div>

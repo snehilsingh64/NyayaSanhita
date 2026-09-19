@@ -312,11 +312,12 @@ const getAllCasesController = async (req, res) => {
     }
 };
 
-// Update case status by Admin
+// Update case status by Admin or assigned Lawyer
 const updateCaseStatusController = async (req, res) => {
     try {
         const { caseId } = req.params;
-        const { status, adminRemarks } = req.body;
+        const { status, remarks, adminRemarks } = req.body;
+        const finalRemarks = remarks !== undefined ? remarks : adminRemarks;
 
         if (!isValidCaseId(caseId)) {
             return res.status(400).json({
@@ -348,10 +349,55 @@ const updateCaseStatusController = async (req, res) => {
             });
         }
 
+        const caseRecord = await getCaseById(caseId);
+
+        if (!caseRecord) {
+            return res.status(404).json({
+                message: 'Case not found'
+            });
+        }
+
+        // Lawyer-specific authorization & state transition validation
+        if (req.user.role === 'Lawyer') {
+            const lawyer = await getLawyerIdByUserId(req.user.user_id);
+
+            if (!lawyer || lawyer.lawyer_id !== caseRecord.lawyer_id) {
+                return res.status(403).json({
+                    message: 'You do not have permission to update this case'
+                });
+            }
+
+            const currentStatus = caseRecord.status;
+            let isValidTransition = false;
+
+            if (currentStatus === 'Lawyer Selected') {
+                isValidTransition = status === 'Accepted' || status === 'Rejected';
+            } else if (currentStatus === 'Accepted') {
+                isValidTransition = status === 'In Progress';
+            } else if (currentStatus === 'In Progress') {
+                isValidTransition = status === 'Closed';
+            }
+
+            if (!isValidTransition) {
+                return res.status(400).json({
+                    message: `Invalid status transition from '${currentStatus}' to '${status}' for Lawyer`
+                });
+            }
+
+            // Require a reason if declining/rejecting
+            if (status === 'Rejected') {
+                if (!finalRemarks || !String(finalRemarks).trim()) {
+                    return res.status(400).json({
+                        message: 'A reason is required when declining a case'
+                    });
+                }
+            }
+        }
+
         const updatedCase = await updateCaseStatus(
             caseId,
             status,
-            adminRemarks,
+            finalRemarks,
             req.user.user_id,
             req.user.role
         );
@@ -364,8 +410,12 @@ const updateCaseStatusController = async (req, res) => {
 
         try {
             const participantUserIds = await getCaseParticipantUserIds(caseId);
+            const adminUserIds = req.user.role === 'Lawyer' ? await getAdminUserIds() : [];
+            const recipientUserIds = [...new Set([...participantUserIds, ...adminUserIds])].filter(
+                (userId) => userId !== req.user.user_id
+            );
 
-            await Promise.all(participantUserIds.map((userId) =>
+            await Promise.all(recipientUserIds.map((userId) =>
                 createNotification(
                     userId,
                     'Case status updated',

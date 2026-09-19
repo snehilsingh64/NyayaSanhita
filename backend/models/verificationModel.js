@@ -277,7 +277,7 @@ const getMyVerificationStatus = async (userId) => {
     return rows[0] || null;
 };
 
-// Create the lawyers profile row if it does not yet exist (idempotent).
+// Create or update the lawyers profile row.
 // Returns the lawyer_id of the existing or newly inserted row.
 const ensureLawyerProfile = async (
     userId,
@@ -288,12 +288,65 @@ const ensureLawyerProfile = async (
     city,
     state
 ) => {
-    // INSERT IGNORE skips silently if user_id or bar_registration_no already exists.
-    await db.execute(
-        `INSERT IGNORE INTO lawyers
+    const [existing] = await db.execute(
+        'SELECT lawyer_id, bar_registration_no FROM lawyers WHERE user_id = ?',
+        [userId]
+    );
+
+    if (existing.length > 0) {
+        // Ensure new bar_registration_no does not belong to another lawyer
+        const [conflict] = await db.execute(
+            'SELECT lawyer_id FROM lawyers WHERE bar_registration_no = ? AND user_id != ?',
+            [barRegistrationNo, userId]
+        );
+
+        if (conflict.length > 0) {
+            const error = new Error('Bar Registration Number already exists');
+            error.code = 'ER_DUP_ENTRY';
+            throw error;
+        }
+
+        await db.execute(
+            `UPDATE lawyers
+             SET bar_registration_no = ?,
+                 specialization = ?,
+                 years_of_experience = ?,
+                 court_of_practice = ?,
+                 city = ?,
+                 state = ?,
+                 verification_status = 'Pending'
+             WHERE user_id = ?`,
+            [
+                barRegistrationNo,
+                specialization,
+                yearsOfExperience || 0,
+                courtOfPractice || null,
+                city || null,
+                state || null,
+                userId
+            ]
+        );
+
+        return existing[0].lawyer_id;
+    }
+
+    // First-time lawyer profile creation
+    const [conflict] = await db.execute(
+        'SELECT lawyer_id FROM lawyers WHERE bar_registration_no = ?',
+        [barRegistrationNo]
+    );
+
+    if (conflict.length > 0) {
+        const error = new Error('Bar Registration Number already exists');
+        error.code = 'ER_DUP_ENTRY';
+        throw error;
+    }
+
+    const [result] = await db.execute(
+        `INSERT INTO lawyers
             (user_id, bar_registration_no, specialization, years_of_experience,
-             court_of_practice, city, state)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+             court_of_practice, city, state, verification_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')`,
         [
             userId,
             barRegistrationNo,
@@ -305,12 +358,7 @@ const ensureLawyerProfile = async (
         ]
     );
 
-    const [rows] = await db.execute(
-        'SELECT lawyer_id FROM lawyers WHERE user_id = ?',
-        [userId]
-    );
-
-    return rows[0] ? rows[0].lawyer_id : null;
+    return result.insertId;
 };
 
 // Create the legal_advisors profile row if it does not yet exist (idempotent).

@@ -98,11 +98,11 @@ router.put(
 );
 
 
-// Update case status by Admin
+// Update case status by Admin or assigned Lawyer
 router.put(
     '/:caseId/status',
     authenticateToken,
-    authorizeRoles('Admin'),
+    authorizeRoles('Admin', 'Lawyer'),
     updateCaseStatusController
 );
 
