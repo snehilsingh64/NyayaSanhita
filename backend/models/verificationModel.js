@@ -132,6 +132,12 @@ const rejectVerification = async (
     rejectionReason,
     remarks = null
 ) => {
+    const trimmedReason = typeof rejectionReason === 'string' ? rejectionReason.trim() : '';
+
+    if (!trimmedReason) {
+        throw new Error('REJECTION_REASON_REQUIRED');
+    }
+
     const connection = await db.getConnection();
 
     try {
@@ -170,7 +176,7 @@ const rejectVerification = async (
             [
                 adminUserId,
                 remarks,
-                rejectionReason,
+                trimmedReason,
                 verificationId
             ]
         );
