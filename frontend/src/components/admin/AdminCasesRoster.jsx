@@ -325,13 +325,19 @@ export default function AdminCasesRoster({
                               Pending Assignment
                             </span>
                           ) : (
-                            <div>
-                              <div className="text-slate-900 font-semibold">
-                                {c.lawyer_name || c.advisor_name}
-                              </div>
-                              <div className="text-[10px] text-slate-400">
-                                {c.lawyer_name ? 'Assigned Advocate' : 'Assigned Advisor'}
-                              </div>
+                            <div className="space-y-0.5">
+                              {c.lawyer_name && (
+                                <div>
+                                  <span className="text-slate-900 font-semibold">{c.lawyer_name}</span>
+                                  <span className="text-[10px] text-emerald-700 ml-1.5 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Advocate</span>
+                                </div>
+                              )}
+                              {c.advisor_name && (
+                                <div>
+                                  <span className="text-slate-800 font-medium">{c.advisor_name}</span>
+                                  <span className="text-[10px] text-purple-700 ml-1.5 font-semibold bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">Advisor</span>
+                                </div>
+                              )}
                             </div>
                           )}
                         </td>

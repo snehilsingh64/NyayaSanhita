@@ -16,9 +16,18 @@ export default function AdminCaseDrawer({
   onClose,
   onCaseUpdated,
 }) {
-  const [profType, setProfType] = useState('Lawyer'); // 'Lawyer' | 'Advisor'
+  const [currentCase, setCurrentCase] = useState(caseItem);
+  const [profType, setProfType] = useState(() => {
+    if (!caseItem?.lawyer_id && caseItem?.advisor_id) return 'Advisor';
+    return 'Lawyer';
+  });
   const [professionals, setProfessionals] = useState({ lawyers: [], advisors: [] });
-  const [selectedProfId, setSelectedProfId] = useState('');
+  const [selectedLawyerId, setSelectedLawyerId] = useState(
+    caseItem?.lawyer_id ? String(caseItem.lawyer_id) : ''
+  );
+  const [selectedAdvisorId, setSelectedAdvisorId] = useState(
+    caseItem?.advisor_id ? String(caseItem.advisor_id) : ''
+  );
   const [status, setStatus] = useState(caseItem?.status || 'Submitted');
   const [adminRemarks, setAdminRemarks] = useState(caseItem?.admin_remarks || '');
   const [history, setHistory] = useState([]);
@@ -27,61 +36,100 @@ export default function AdminCaseDrawer({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Load available verified professionals & case status history
+  // Sync state if caseItem prop changes
+  useEffect(() => {
+    if (!caseItem) return;
+    setCurrentCase(caseItem);
+    if (caseItem.status) setStatus(caseItem.status);
+    if (caseItem.admin_remarks !== undefined) setAdminRemarks(caseItem.admin_remarks || '');
+    if (caseItem.lawyer_id) setSelectedLawyerId(String(caseItem.lawyer_id));
+    if (caseItem.advisor_id) setSelectedAdvisorId(String(caseItem.advisor_id));
+  }, [caseItem]);
+
+  // Load complete case details, available verified professionals & status history
   useEffect(() => {
     if (!caseItem?.case_id) return;
-    setStatus(caseItem.status || 'Submitted');
-    setAdminRemarks(caseItem.admin_remarks || '');
+    let isMounted = true;
 
     const loadData = async () => {
       try {
         setError('');
         setLoadingHistory(true);
-        const [profsData, historyData] = await Promise.all([
-          api.availableProfessionals(),
-          api.caseStatusHistory(caseItem.case_id),
+        const [caseRes, profsData, historyData] = await Promise.all([
+          api.getCase(caseItem.case_id).catch(() => null),
+          api.availableProfessionals().catch(() => ({ lawyers: [], advisors: [] })),
+          api.caseStatusHistory(caseItem.case_id).catch(() => ({ history: [] })),
         ]);
+
+        if (!isMounted) return;
+
+        if (caseRes?.case) {
+          const fresh = caseRes.case;
+          setCurrentCase(fresh);
+          setStatus(fresh.status || 'Submitted');
+          setAdminRemarks(fresh.admin_remarks || '');
+          if (fresh.lawyer_id) setSelectedLawyerId(String(fresh.lawyer_id));
+          if (fresh.advisor_id) setSelectedAdvisorId(String(fresh.advisor_id));
+        }
+
         setProfessionals({
-          lawyers: profsData.lawyers || [],
-          advisors: profsData.advisors || [],
+          lawyers: profsData?.lawyers || [],
+          advisors: profsData?.advisors || [],
         });
-        setHistory(historyData.history || []);
+        setHistory(historyData?.history || []);
       } catch (err) {
-        setError(err.message || 'Failed to load case data.');
+        if (isMounted) setError(err.message || 'Failed to load case data.');
       } finally {
-        setLoadingHistory(false);
+        if (isMounted) setLoadingHistory(false);
       }
     };
 
     loadData();
+    return () => { isMounted = false; };
   }, [caseItem?.case_id]);
 
-  // Set default selected professional when list or type changes
+  // Sync default professional selections when lists load or when assigned IDs change
   useEffect(() => {
-    const list = profType === 'Lawyer' ? professionals.lawyers : professionals.advisors;
-    if (list.length > 0) {
-      // If current selectedProfId not in list, select the first
-      const exists = list.some((p) => String(p.professional_id) === String(selectedProfId));
-      if (!exists) {
-        setSelectedProfId(String(list[0].professional_id));
-      }
-    } else {
-      setSelectedProfId('');
+    if (currentCase?.lawyer_id) {
+      setSelectedLawyerId(String(currentCase.lawyer_id));
+    } else if (!selectedLawyerId && professionals.lawyers.length > 0) {
+      setSelectedLawyerId(String(professionals.lawyers[0].professional_id));
     }
-  }, [profType, professionals]);
+
+    if (currentCase?.advisor_id) {
+      setSelectedAdvisorId(String(currentCase.advisor_id));
+    } else if (!selectedAdvisorId && professionals.advisors.length > 0) {
+      setSelectedAdvisorId(String(professionals.advisors[0].professional_id));
+    }
+  }, [currentCase?.lawyer_id, currentCase?.advisor_id, professionals.lawyers, professionals.advisors]);
+
+  const handleProfessionalSelect = (id) => {
+    if (profType === 'Lawyer') {
+      setSelectedLawyerId(id);
+    } else {
+      setSelectedAdvisorId(id);
+    }
+  };
 
   const handleUpdateStatusOnly = async () => {
+    if (!currentCase?.case_id) return;
     try {
       setSubmitting(true);
       setError('');
       setSuccess('');
-      await api.updateCaseStatus(caseItem.case_id, {
+      await api.updateCaseStatus(currentCase.case_id, {
         status,
         adminRemarks,
       });
       setSuccess('Case status updated successfully.');
-      const histData = await api.caseStatusHistory(caseItem.case_id);
-      setHistory(histData.history || []);
+      const [freshCaseRes, histData] = await Promise.all([
+        api.getCase(currentCase.case_id).catch(() => null),
+        api.caseStatusHistory(currentCase.case_id).catch(() => ({ history: [] })),
+      ]);
+      if (freshCaseRes?.case) {
+        setCurrentCase(freshCaseRes.case);
+      }
+      setHistory(histData?.history || []);
       if (onCaseUpdated) onCaseUpdated();
     } catch (err) {
       setError(err.message || 'Failed to update case status.');
@@ -91,30 +139,40 @@ export default function AdminCaseDrawer({
   };
 
   const handleConfirmAssignment = async () => {
-    if (!selectedProfId) {
-      setError('Please select a verified professional to assign.');
+    const activeProfId = profType === 'Lawyer' ? selectedLawyerId : selectedAdvisorId;
+    if (!activeProfId) {
+      setError(`Please select a verified ${profType === 'Lawyer' ? 'lawyer' : 'legal advisor'} to assign.`);
       return;
     }
+    if (!currentCase?.case_id) return;
+
     try {
       setSubmitting(true);
       setError('');
       setSuccess('');
 
       // First assign the professional
-      await api.assignCase(caseItem.case_id, {
+      await api.assignCase(currentCase.case_id, {
         professionalType: profType,
-        professionalId: Number(selectedProfId),
+        professionalId: Number(activeProfId),
       });
 
       // Then update the status and remarks if specified
-      await api.updateCaseStatus(caseItem.case_id, {
+      await api.updateCaseStatus(currentCase.case_id, {
         status: status === 'Submitted' ? 'Lawyer Selected' : status,
         adminRemarks,
       });
 
-      setSuccess('Professional assigned and status updated successfully.');
-      const histData = await api.caseStatusHistory(caseItem.case_id);
-      setHistory(histData.history || []);
+      setSuccess(`${profType === 'Lawyer' ? 'Advocate' : 'Legal Advisor'} assigned and status updated successfully.`);
+
+      const [freshCaseRes, histData] = await Promise.all([
+        api.getCase(currentCase.case_id).catch(() => null),
+        api.caseStatusHistory(currentCase.case_id).catch(() => ({ history: [] })),
+      ]);
+      if (freshCaseRes?.case) {
+        setCurrentCase(freshCaseRes.case);
+      }
+      setHistory(histData?.history || []);
       if (onCaseUpdated) onCaseUpdated();
     } catch (err) {
       setError(err.message || 'Failed to complete assignment.');
@@ -123,16 +181,17 @@ export default function AdminCaseDrawer({
     }
   };
 
-  if (!caseItem) return null;
+  if (!currentCase) return null;
 
   const currentProfList = profType === 'Lawyer' ? professionals.lawyers : professionals.advisors;
+  const selectedProfId = profType === 'Lawyer' ? selectedLawyerId : selectedAdvisorId;
   const currentSelectedProf = currentProfList.find(
     (p) => String(p.professional_id) === String(selectedProfId)
   );
 
-  const isAssigned = Boolean(caseItem.lawyer_name || caseItem.advisor_name);
-  const assignedName = caseItem.lawyer_name || caseItem.advisor_name;
-  const assignedRole = caseItem.lawyer_name ? 'Advocate / Lawyer' : 'Legal Advisor';
+  const hasLawyer = Boolean(currentCase.lawyer_name || currentCase.lawyer_id);
+  const hasAdvisor = Boolean(currentCase.advisor_name || currentCase.advisor_id);
+  const isAssigned = hasLawyer || hasAdvisor;
 
   return (
     <div
@@ -148,30 +207,30 @@ export default function AdminCaseDrawer({
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-xs font-bold tracking-wider text-blue-300 font-mono bg-blue-950/80 px-2 py-0.5 rounded border border-blue-800">
-                CASE #{caseItem.case_number}
+                CASE #{currentCase.case_number}
               </span>
               <span
                 className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
-                  caseItem.priority === 'High'
+                  currentCase.priority === 'High'
                     ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                    : caseItem.priority === 'Medium'
+                    : currentCase.priority === 'Medium'
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
                     : 'bg-slate-500/20 text-slate-300 border-slate-500/30'
                 }`}
               >
-                {caseItem.priority} Priority
+                {currentCase.priority} Priority
               </span>
               <span className="text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded">
-                {caseItem.status}
+                {currentCase.status}
               </span>
             </div>
             <h2 className="text-lg font-bold text-white leading-snug" id="slide-over-title">
-              {caseItem.case_title}
+              {currentCase.case_title}
             </h2>
             <p className="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
-              <span>{caseItem.case_category}</span>
+              <span>{currentCase.case_category}</span>
               <span className="text-slate-500">•</span>
-              <span>Filed: {new Date(caseItem.submission_date).toLocaleDateString()}</span>
+              <span>Filed: {new Date(currentCase.submission_date).toLocaleDateString()}</span>
             </p>
           </div>
           {/* Close Dismiss Button */}
@@ -201,7 +260,7 @@ export default function AdminCaseDrawer({
           )}
 
           {/* Confidentiality Notice Banner */}
-          {caseItem.is_confidential ? (
+          {currentCase.is_confidential ? (
             <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-lg flex items-start gap-2.5">
               <svg className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
@@ -235,51 +294,80 @@ export default function AdminCaseDrawer({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-400">Full Legal Name</p>
-                <p className="font-semibold text-slate-900 mt-0.5">{caseItem.client_name}</p>
+                <p className="font-semibold text-slate-900 mt-0.5">{currentCase.client_name}</p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-400">Location / Domicile</p>
                 <p className="font-semibold text-slate-900 mt-0.5">
-                  {caseItem.district}, {caseItem.state}
+                  {currentCase.district}, {currentCase.state}
                 </p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-400">Phone Contact</p>
-                <p className="font-mono text-slate-800 mt-0.5">{caseItem.client_phone || 'N/A'}</p>
+                <p className="font-mono text-slate-800 mt-0.5">{currentCase.client_phone || 'N/A'}</p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-400">Email Address</p>
-                <p className="font-mono text-slate-800 mt-0.5 truncate">{caseItem.client_email || 'N/A'}</p>
+                <p className="font-mono text-slate-800 mt-0.5 truncate">{currentCase.client_email || 'N/A'}</p>
               </div>
             </div>
 
             <div>
               <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Applicant Grievance Summary</p>
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 leading-relaxed text-[11px] whitespace-pre-wrap">
-                {caseItem.case_description}
+                {currentCase.case_description}
               </div>
             </div>
           </div>
 
           {/* Section 2: Current Assignment State Banner */}
-          {isAssigned ? (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                  </svg>
+          {hasLawyer || hasAdvisor ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 shadow-sm space-y-2.5">
+              <div className="flex items-center justify-between border-b border-emerald-200/70 pb-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+                    </svg>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-950 uppercase tracking-wide">
+                    Assigned Legal Representatives
+                  </span>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-emerald-900">Current Assigned Representative</p>
-                  <p className="text-[11px] text-emerald-800 font-semibold">
-                    {assignedName} <span className="font-normal text-emerald-700">({assignedRole})</span>
+                <span className="text-[10px] font-bold uppercase bg-emerald-200/80 text-emerald-800 px-2 py-0.5 rounded">
+                  {hasLawyer && hasAdvisor ? 'Fully Assigned' : 'Assigned'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="bg-white/80 border border-emerald-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase text-slate-500">Bar Advocate (Lawyer)</span>
+                    <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded ${
+                      currentCase.lawyer_name ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {currentCase.lawyer_name ? 'Empaneled' : 'Not Assigned'}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">
+                    {currentCase.lawyer_name || <span className="font-normal text-slate-400 italic">Pending lawyer selection</span>}
+                  </p>
+                </div>
+
+                <div className="bg-white/80 border border-emerald-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase text-slate-500">Legal Advisor</span>
+                    <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded ${
+                      currentCase.advisor_name ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {currentCase.advisor_name ? 'Empaneled' : 'Not Assigned'}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">
+                    {currentCase.advisor_name || <span className="font-normal text-slate-400 italic">Pending advisor selection</span>}
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold uppercase bg-emerald-200/80 text-emerald-800 px-2 py-0.5 rounded">
-                Assigned
-              </span>
             </div>
           ) : (
             <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm">
@@ -393,14 +481,19 @@ export default function AdminCaseDrawer({
                 <select
                   id="prof_select"
                   value={selectedProfId}
-                  onChange={(e) => setSelectedProfId(e.target.value)}
+                  onChange={(e) => handleProfessionalSelect(e.target.value)}
                   className="w-full text-xs rounded-lg border-slate-300 py-2.5 focus:border-[#002855] focus:ring-[#002855] text-slate-800 font-medium"
                 >
-                  {currentProfList.map((p) => (
-                    <option key={p.professional_id} value={p.professional_id}>
-                      {p.full_name} • {p.email || p.phone}
-                    </option>
-                  ))}
+                  {currentProfList.map((p) => {
+                    const isCurrentlyAssigned = profType === 'Lawyer'
+                      ? String(currentCase.lawyer_id) === String(p.professional_id)
+                      : String(currentCase.advisor_id) === String(p.professional_id);
+                    return (
+                      <option key={p.professional_id} value={p.professional_id}>
+                        {p.full_name} • {p.email || p.phone}{isCurrentlyAssigned ? ' (Currently Assigned)' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               )}
 
@@ -414,6 +507,12 @@ export default function AdminCaseDrawer({
                         <span className="bg-blue-100 text-blue-800 text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold">
                           ID: #{currentSelectedProf.professional_id}
                         </span>
+                        {((profType === 'Lawyer' && String(currentCase.lawyer_id) === String(currentSelectedProf.professional_id)) ||
+                          (profType === 'Advisor' && String(currentCase.advisor_id) === String(currentSelectedProf.professional_id))) && (
+                          <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-bold">
+                            ✓ Currently Assigned
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-600 mt-1">
                         Contact: <strong className="text-slate-800">{currentSelectedProf.phone}</strong> • {currentSelectedProf.email}

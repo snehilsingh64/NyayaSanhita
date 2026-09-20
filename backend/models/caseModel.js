@@ -270,9 +270,13 @@ const getAllCases = async () => {
             c.case_id,
             c.case_number,
             c.client_id,
+            c.lawyer_id,
+            c.advisor_id,
             u.full_name AS client_name,
             u.email AS client_email,
             u.phone AS client_phone,
+            lawyer_user.full_name AS lawyer_name,
+            advisor_user.full_name AS advisor_name,
             c.case_title,
             c.case_description,
             c.case_category,
@@ -290,6 +294,14 @@ const getAllCases = async () => {
              ON c.client_id = cl.client_id
          JOIN users u
              ON cl.user_id = u.user_id
+         LEFT JOIN lawyers l
+             ON c.lawyer_id = l.lawyer_id
+         LEFT JOIN users lawyer_user
+             ON l.user_id = lawyer_user.user_id
+         LEFT JOIN legal_advisors a
+             ON c.advisor_id = a.advisor_id
+         LEFT JOIN users advisor_user
+             ON a.user_id = advisor_user.user_id
          ORDER BY c.submission_date DESC`
     );
 

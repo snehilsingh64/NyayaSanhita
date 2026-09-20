@@ -82,6 +82,20 @@ export default function AdminDashboard({ user, logout }) {
     }
   };
 
+  const handleOpenCaseDrawer = async (c) => {
+    setSelectedCaseForDrawer(c);
+    if (c?.case_id) {
+      try {
+        const data = await api.getCase(c.case_id);
+        if (data?.case) {
+          setSelectedCaseForDrawer(data.case);
+        }
+      } catch {
+        // Retain initial case object if network error occurs
+      }
+    }
+  };
+
   const getInitials = (name) => {
     if (!name) return 'AD';
     const parts = name.split(' ');
@@ -346,7 +360,7 @@ export default function AdminDashboard({ user, logout }) {
                   cases={cases}
                   verifications={verifications}
                   onRefresh={loadAllData}
-                  onInspectCase={(c) => setSelectedCaseForDrawer(c)}
+                  onInspectCase={handleOpenCaseDrawer}
                 />
               )}
 
@@ -383,12 +397,13 @@ export default function AdminDashboard({ user, logout }) {
           onClose={() => setSelectedCaseForDrawer(null)}
           onCaseUpdated={() => {
             loadAllData();
-            // Refresh currently viewed case in drawer
-            api.getCase(selectedCaseForDrawer.case_id)
-              .then((res) => {
-                if (res.case) setSelectedCaseForDrawer(res.case);
-              })
-              .catch(() => {});
+            if (selectedCaseForDrawer?.case_id) {
+              api.getCase(selectedCaseForDrawer.case_id)
+                .then((res) => {
+                  if (res?.case) setSelectedCaseForDrawer(res.case);
+                })
+                .catch(() => {});
+            }
           }}
         />
       )}
