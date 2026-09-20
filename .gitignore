@@ -34,3 +34,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Reference & design material
+stitch-advisor-screen3/
+stitch-advisor-screen4/
