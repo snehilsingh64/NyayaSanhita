@@ -14,9 +14,22 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const rawClientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = [
+    rawClientUrl.trim().replace(/\/+$/, ''),
+    'https://nyaya-sanhita.vercel.app',
+    'http://localhost:5173'
+].filter(Boolean);
+
 app.use(cors({
-    origin: allowedOrigin,
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const cleanOrigin = origin.trim().replace(/\/+$/, '');
+        if (allowedOrigins.includes(cleanOrigin)) {
+            return callback(null, true);
+        }
+        return callback(new Error('CORS not allowed for this origin'));
+    },
     credentials: true
 }));
 app.use(express.json());
