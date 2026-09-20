@@ -3,6 +3,7 @@ import { api } from '../../services/api';
 import AdvisorCaseDrawer from './AdvisorCaseDrawer';
 import AdvisorVerification from './AdvisorVerification';
 import AdvisorCasesScreen from './AdvisorCasesScreen';
+import AdvisorNotifications from './AdvisorNotifications';
 
 export default function AdvisorDashboard({ user, logout }) {
   const [activeNav, setActiveNav] = useState('dashboard'); // 'dashboard' | 'cases' | 'verification' | 'notifications'
@@ -107,6 +108,21 @@ export default function AdvisorDashboard({ user, logout }) {
 
   const handleRetry = () => {
     fetchDashboardData();
+  };
+
+  const handleViewCaseFromNotification = async (caseId) => {
+    try {
+      const data = await api.getCase(caseId);
+      if (data?.case) {
+        setSelectedCase(data.case);
+        return;
+      }
+    } catch {
+      const fallback = cases.find((c) => c.case_id === Number(caseId));
+      if (fallback) {
+        setSelectedCase(fallback);
+      }
+    }
   };
 
   const effectiveState = useMemo(() => {
@@ -455,21 +471,12 @@ export default function AdvisorDashboard({ user, logout }) {
 
             {/* TAB: NOTIFICATIONS */}
             {activeNav === 'notifications' && (
-              <div className="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-blue-600">notifications</span>
-                  <span className="text-sm text-on-surface font-medium">
-                    Advisor Notification center integration point. Unread:{' '}
-                    <strong>{unreadCount}</strong>.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveNav('dashboard')}
-                  className="text-xs text-blue-600 font-semibold hover:underline"
-                >
-                  Return to Dashboard
-                </button>
+              <div className="w-full">
+                <AdvisorNotifications
+                  onViewCase={handleViewCaseFromNotification}
+                  onOpenVerification={() => setActiveNav('verification')}
+                  onUnreadCountChanged={(count) => setUnreadCount(count)}
+                />
               </div>
             )}
 
