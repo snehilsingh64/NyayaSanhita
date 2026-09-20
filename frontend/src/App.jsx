@@ -1,7 +1,7 @@
 import { useAuth } from './context/AuthContext';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
-import ClientDashboard from './components/ClientDashboard';
+import ClientDashboard from './components/client/ClientDashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
 import LawyerDashboard from './components/lawyer/LawyerDashboard';
 import AdvisorDashboard from './components/advisor/AdvisorDashboard';
