@@ -8,6 +8,7 @@ const {
     ensureAdvisorProfile,
     submitVerification
 } = require('../models/verificationModel');
+const { createNotification } = require('../models/notificationModel');
 
 const ADVISOR_TYPES = ['Senior Advocate', 'Retired Police Officer', 'Legal Consultant'];
 
@@ -45,6 +46,20 @@ const verifyVerificationController = async (req, res) => {
             adminUserId,
             remarks
         );
+
+        try {
+            const isLawyer = verification.verification_type === 'Lawyer';
+            await createNotification(
+                verification.user_id,
+                'Verification Approved',
+                `Your ${isLawyer ? 'advocate' : 'legal advisor'} verification was approved and your account is now activated.`,
+                'Verification',
+                null,
+                '/verification'
+            );
+        } catch (notificationError) {
+            console.error('Verification approval notification error:', notificationError);
+        }
 
         res.status(200).json({
             message: 'Verification approved successfully',
@@ -93,6 +108,21 @@ const rejectVerificationController = async (req, res) => {
             rejectionReason,
             remarks
         );
+
+        try {
+            const trimmedReason = typeof rejectionReason === 'string' ? rejectionReason.trim() : rejectionReason;
+            const isLawyer = verification.verification_type === 'Lawyer';
+            await createNotification(
+                verification.user_id,
+                'Verification Not Approved',
+                `Your ${isLawyer ? 'advocate' : 'legal advisor'} verification request was not approved for the following reason: "${trimmedReason}". Please review the reason and resubmit your verification.`,
+                'Verification',
+                null,
+                '/verification'
+            );
+        } catch (notificationError) {
+            console.error('Verification rejection notification error:', notificationError);
+        }
 
         res.status(200).json({
             message: 'Verification rejected successfully',
