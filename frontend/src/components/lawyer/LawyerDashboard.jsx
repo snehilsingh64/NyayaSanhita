@@ -6,7 +6,7 @@ import LawyerVerification from './LawyerVerification';
 import LawyerNotifications from './LawyerNotifications';
 
 export default function LawyerDashboard({ user, logout }) {
-  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'verification' | 'notifications'
+  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'cases' | 'verification' | 'notifications'
   const [cases, setCases] = useState([]);
   const [verification, setVerification] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -163,10 +163,14 @@ export default function LawyerDashboard({ user, logout }) {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('dashboard');
+                  setActiveTab('cases');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium text-xs transition-colors"
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg font-medium text-xs transition-colors cursor-pointer border-none text-left ${
+                  activeTab === 'cases'
+                    ? 'bg-[#2563eb] text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
               >
                 <div className="flex items-center gap-3">
                   <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
@@ -343,12 +347,18 @@ export default function LawyerDashboard({ user, logout }) {
                 </span>
               </div>
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-                {activeTab === 'dashboard' ? 'Lawyer Dashboard' : 'Professional Verification'}
+                {activeTab === 'verification'
+                  ? 'Professional Verification'
+                  : activeTab === 'cases'
+                  ? 'My Assigned Cases'
+                  : 'Lawyer Dashboard'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                {activeTab === 'dashboard'
-                  ? 'Manage and review your assigned pro bono matters.'
-                  : 'View and manage your advocate credentials and practice status.'}
+                {activeTab === 'verification'
+                  ? 'View and manage your advocate credentials and practice status.'
+                  : activeTab === 'cases'
+                  ? 'View and manage all pro bono cases assigned to your roster.'
+                  : 'Manage and review your assigned pro bono matters.'}
               </p>
             </div>
 
@@ -446,7 +456,7 @@ export default function LawyerDashboard({ user, logout }) {
 
         {/* Content Area */}
         <main className="p-4 sm:p-7">
-          {activeTab === 'dashboard' && (
+          {(activeTab === 'dashboard' || activeTab === 'cases') && (
             <LawyerCaseload
               cases={cases}
               loading={loading}
