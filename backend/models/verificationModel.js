@@ -361,7 +361,8 @@ const ensureLawyerProfile = async (
     return result.insertId;
 };
 
-// Create the legal_advisors profile row if it does not yet exist (idempotent).
+// Create or update the legal_advisors profile row.
+// Returns the advisor_id of the existing or newly inserted row.
 const ensureAdvisorProfile = async (
     userId,
     advisorType,
@@ -370,10 +371,40 @@ const ensureAdvisorProfile = async (
     city,
     state
 ) => {
-    await db.execute(
-        `INSERT IGNORE INTO legal_advisors
-            (user_id, advisor_type, specialization, years_of_experience, city, state)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+    const [existing] = await db.execute(
+        'SELECT advisor_id FROM legal_advisors WHERE user_id = ?',
+        [userId]
+    );
+
+    if (existing.length > 0) {
+        await db.execute(
+            `UPDATE legal_advisors
+             SET advisor_type = ?,
+                 specialization = ?,
+                 years_of_experience = ?,
+                 city = ?,
+                 state = ?,
+                 verification_status = 'Pending'
+             WHERE user_id = ?`,
+            [
+                advisorType,
+                specialization || null,
+                yearsOfExperience || 0,
+                city || null,
+                state || null,
+                userId
+            ]
+        );
+
+        return existing[0].advisor_id;
+    }
+
+    // First-time legal advisor profile creation
+    const [result] = await db.execute(
+        `INSERT INTO legal_advisors
+            (user_id, advisor_type, specialization, years_of_experience,
+             city, state, verification_status)
+         VALUES (?, ?, ?, ?, ?, ?, 'Pending')`,
         [
             userId,
             advisorType,
@@ -384,12 +415,7 @@ const ensureAdvisorProfile = async (
         ]
     );
 
-    const [rows] = await db.execute(
-        'SELECT advisor_id FROM legal_advisors WHERE user_id = ?',
-        [userId]
-    );
-
-    return rows[0] ? rows[0].advisor_id : null;
+    return result.insertId;
 };
 
 // Submit a new verification request. Throws named errors on guard failures.
