@@ -25,6 +25,58 @@ export default function ClientDashboard({ user, logout }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [notifActionLoading, setNotifActionLoading] = useState(false);
+
+  const getStatusBadgeStyle = (statusName) => {
+    if (!statusName) return 'bg-surface-container text-secondary font-medium';
+    switch (statusName) {
+      case 'In Progress':
+      case 'Accepted':
+      case 'Lawyer Selected':
+        return 'bg-primary-fixed text-on-primary-fixed font-semibold';
+      case 'Under Review':
+      case 'Submitted':
+        return 'bg-[#fef7e0] text-[#b06000] font-semibold';
+      case 'Closed':
+        return 'bg-surface-container text-secondary font-medium';
+      case 'Rejected':
+        return 'bg-error-container text-on-error-container font-semibold';
+      default:
+        return 'bg-surface-container-high text-secondary';
+    }
+  };
+
+  const normalizeWhatsAppPhone = (phone) => {
+    if (!phone) return '';
+    const clean = phone.replace(/[^0-9]/g, '');
+    if (clean.length === 10) {
+      return `91${clean}`;
+    }
+    return clean;
+  };
+
+  const handleMarkAsRead = async (notificationId) => {
+    try {
+      await api.readNotification(notificationId);
+      setNotifications((prev) =>
+        prev.map((n) => (n.notification_id === notificationId ? { ...n, is_read: 1 } : n))
+      );
+    } catch (err) {
+      setError(err.message || 'Failed to mark notification as read.');
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      setNotifActionLoading(true);
+      await api.readAllNotifications();
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
+    } catch (err) {
+      setError(err.message || 'Failed to mark all notifications as read.');
+    } finally {
+      setNotifActionLoading(false);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -143,8 +195,8 @@ export default function ClientDashboard({ user, logout }) {
   };
 
   const handleWhatsAppContact = (phone, name, role) => {
-    if (phone) {
-      const cleanPhone = phone.replace(/[^0-9]/g, '');
+    const cleanPhone = normalizeWhatsAppPhone(phone);
+    if (cleanPhone) {
       const msg = encodeURIComponent(`Hello ${name}, I am contacting you regarding my case on NyayaSanhita.`);
       window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
     } else {
@@ -251,13 +303,25 @@ export default function ClientDashboard({ user, logout }) {
             </div>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-on-primary bg-transparent border-none cursor-pointer p-1"
-          >
-            <span className="material-symbols-outlined">{mobileMenuOpen ? 'close' : 'menu'}</span>
-          </button>
+          {/* Mobile Right Controls: Notification Icon + Menu Button */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={() => { setView(view === 'notifications' ? 'dashboard' : 'notifications'); setSelectedCase(null); }}
+              className="text-on-primary hover:bg-on-primary/10 p-1.5 rounded-full transition-colors flex items-center justify-center relative cursor-pointer border-none bg-transparent"
+              title="Notifications"
+            >
+              <span className="material-symbols-outlined text-[22px]">notifications</span>
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-tertiary-fixed-dim rounded-full ring-2 ring-primary"></span>
+              )}
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="text-on-primary bg-transparent border-none cursor-pointer p-1"
+            >
+              <span className="material-symbols-outlined">{mobileMenuOpen ? 'close' : 'menu'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation Drawer */}
@@ -274,6 +338,17 @@ export default function ClientDashboard({ user, logout }) {
               className="text-left text-on-primary/80 font-medium py-1.5 bg-transparent border-none cursor-pointer"
             >
               My Cases
+            </button>
+            <button
+              onClick={() => { setView('notifications'); setSelectedCase(null); setMobileMenuOpen(false); }}
+              className="text-left text-on-primary/80 font-medium py-1.5 bg-transparent border-none cursor-pointer flex items-center justify-between"
+            >
+              <span>Notifications</span>
+              {unreadCount > 0 && (
+                <span className="bg-tertiary-fixed-dim text-on-tertiary-fixed text-[11px] font-bold px-2 py-0.5 rounded-full">
+                  {unreadCount} unread
+                </span>
+              )}
             </button>
             <button
               onClick={() => { setView('create'); setMobileMenuOpen(false); }}
@@ -495,19 +570,31 @@ export default function ClientDashboard({ user, logout }) {
         {/* VIEW: NOTIFICATIONS */}
         {view === 'notifications' && (
           <div className="max-w-4xl mx-auto">
-            <div className="flex items-center justify-between mb-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-xl">
               <div>
                 <h1 className="text-headline-lg font-headline-lg text-primary">Notifications</h1>
                 <p className="text-body-md font-body-md text-secondary mt-2">
                   Stay updated with official updates on your legal cases and documents.
                 </p>
               </div>
-              <button
-                onClick={() => setView('dashboard')}
-                className="text-primary hover:underline text-body-sm font-medium bg-transparent border-none cursor-pointer"
-              >
-                ← Back to Dashboard
-              </button>
+              <div className="flex items-center gap-3">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    disabled={notifActionLoading}
+                    className="border border-primary text-primary hover:bg-primary/5 text-label-md font-label-md px-4 py-2 rounded-DEFAULT transition-colors flex items-center gap-1.5 cursor-pointer bg-transparent disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">done_all</span>
+                    {notifActionLoading ? 'Marking...' : 'Mark all as read'}
+                  </button>
+                )}
+                <button
+                  onClick={() => setView('dashboard')}
+                  className="text-primary hover:underline text-body-sm font-medium bg-transparent border-none cursor-pointer"
+                >
+                  ← Back to Dashboard
+                </button>
+              </div>
             </div>
 
             <div className="bg-surface rounded-lg shadow-[0px_2px_4px_rgba(0,40,85,0.05)] border border-outline-variant/30 overflow-hidden">
@@ -522,22 +609,39 @@ export default function ClientDashboard({ user, logout }) {
                   {notifications.map((n) => (
                     <div
                       key={n.notification_id}
-                      className={`p-lg flex items-start gap-4 transition-colors ${
+                      className={`p-lg flex items-start justify-between gap-4 transition-colors ${
                         n.is_read ? 'bg-surface' : 'bg-surface-container-low'
                       }`}
                     >
-                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 text-on-primary mt-1">
-                        <span className="material-symbols-outlined text-[16px]">
-                          {n.notification_type === 'Assignment' ? 'balance' : 'info'}
-                        </span>
-                      </div>
-                      <div className="flex-grow">
-                        <div className="flex justify-between items-start">
-                          <h4 className="text-body-md font-semibold text-on-surface">{n.title}</h4>
-                          <span className="text-xs text-secondary">{formatActivityTime(n.created_at)}</span>
+                      <div className="flex items-start gap-4 flex-grow">
+                        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 text-on-primary mt-1">
+                          <span className="material-symbols-outlined text-[16px]">
+                            {n.notification_type === 'Assignment' ? 'balance' : 'info'}
+                          </span>
                         </div>
-                        <p className="text-body-sm text-secondary mt-1">{n.message}</p>
+                        <div className="flex-grow">
+                          <div className="flex justify-between items-start">
+                            <h4 className="text-body-md font-semibold text-on-surface flex items-center gap-2">
+                              {n.title}
+                              {!n.is_read && (
+                                <span className="w-2 h-2 rounded-full bg-tertiary-fixed-dim inline-block"></span>
+                              )}
+                            </h4>
+                            <span className="text-xs text-secondary">{formatActivityTime(n.created_at)}</span>
+                          </div>
+                          <p className="text-body-sm text-secondary mt-1">{n.message}</p>
+                        </div>
                       </div>
+                      {!n.is_read && (
+                        <button
+                          onClick={() => handleMarkAsRead(n.notification_id)}
+                          className="text-xs text-primary hover:underline flex items-center gap-1 bg-transparent border-none cursor-pointer p-1 flex-shrink-0"
+                          title="Mark as read"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">check</span>
+                          Mark read
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -683,13 +787,7 @@ export default function ClientDashboard({ user, logout }) {
                                 {item.case_category}
                               </span>
                               <span
-                                className={`text-label-md font-label-md px-2 py-1 rounded-sm ${
-                                  isActive
-                                    ? 'bg-primary-fixed text-on-primary-fixed'
-                                    : isUnderReview
-                                    ? 'bg-[#fef7e0] text-[#b06000]'
-                                    : 'bg-surface-container text-secondary'
-                                }`}
+                                className={`text-label-md font-label-md px-2.5 py-1 rounded-sm ${getStatusBadgeStyle(item.status)}`}
                               >
                                 {item.status}
                               </span>
@@ -839,9 +937,12 @@ export default function ClientDashboard({ user, logout }) {
                               </span>
                             </div>
                             <div className="flex flex-col flex-grow">
-                              <p className="text-body-sm font-body-sm text-on-surface font-medium mb-[8px]">
-                                Case {c.case_number}: {c.status}
-                              </p>
+                              <div className="flex items-center gap-2 mb-[6px]">
+                                <span className="text-body-sm font-body-sm text-on-surface font-medium">Case {c.case_number}</span>
+                                <span className={`text-[11px] px-2 py-0.5 rounded-sm ${getStatusBadgeStyle(c.status)}`}>
+                                  {c.status}
+                                </span>
+                              </div>
                               <p className="text-body-sm font-body-sm text-secondary mb-[6px]">
                                 {c.case_title} ({c.case_category})
                               </p>
