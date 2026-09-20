@@ -2,7 +2,8 @@ const {
     getNotificationsByUserId,
     getUnreadNotificationsByUserId,
     markNotificationAsRead,
-    markAllNotificationsAsRead
+    markAllNotificationsAsRead,
+    ensureVerificationApprovalNotification
 } = require('../models/notificationModel');
 
 const isValidNotificationId = (notificationId) => {
@@ -11,7 +12,18 @@ const isValidNotificationId = (notificationId) => {
 
 const getNotificationsController = async (req, res) => {
     try {
-        const notifications = await getNotificationsByUserId(req.user.user_id);
+        let notifications = await getNotificationsByUserId(req.user.user_id);
+
+        const hasApprovalNotification = notifications.some(
+            (notification) => notification.title === 'Verification Approved'
+        );
+
+        if (!hasApprovalNotification) {
+            const wasBackfilled = await ensureVerificationApprovalNotification(req.user.user_id);
+            if (wasBackfilled) {
+                notifications = await getNotificationsByUserId(req.user.user_id);
+            }
+        }
 
         return res.status(200).json({
             message: 'Notifications retrieved successfully',

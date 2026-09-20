@@ -133,6 +133,114 @@ const getCaseParticipantUserIds = async (caseId) => {
     ].filter(Boolean))];
 };
 
+const ensureVerificationApprovalNotification = async (userId) => {
+    try {
+        // 1. Perform a quick pre-check using the existing pool
+        const [quickRows] = await db.execute(
+            `SELECT notification_id
+             FROM notifications
+             WHERE user_id = ? AND title = 'Verification Approved'
+             LIMIT 1`,
+            [userId]
+        );
+
+        if (quickRows.length > 0) {
+            return false;
+        }
+
+        // 2. Acquire a dedicated connection
+        const connection = await db.getConnection();
+        const lockName = `verif_notif_${userId}`;
+        let lockAcquired = false;
+
+        try {
+            // 3. Use a user-specific MySQL named lock
+            const [lockRows] = await connection.execute(
+                'SELECT GET_LOCK(?, 5) AS lock_status',
+                [lockName]
+            );
+            lockAcquired = lockRows[0] && lockRows[0].lock_status === 1;
+
+            // 4. If the lock is not acquired: log warning and return false
+            if (!lockAcquired) {
+                console.warn(`[ensureVerificationApprovalNotification] Could not acquire lock ${lockName} for user ${userId}`);
+                return false;
+            }
+
+            // 5. After acquiring the lock, perform a second existence check on the same dedicated connection
+            const [existingRows] = await connection.execute(
+                `SELECT notification_id
+                 FROM notifications
+                 WHERE user_id = ? AND title = 'Verification Approved'
+                 LIMIT 1`,
+                [userId]
+            );
+
+            // 6. If the notification already exists: return false (lock released in finally)
+            if (existingRows.length > 0) {
+                return false;
+            }
+
+            // 7. Verify the user through the existing database tables
+            const [verifRows] = await connection.execute(
+                `SELECT v.verification_type, v.status
+                 FROM verification v
+                 JOIN users u ON v.user_id = u.user_id
+                 WHERE v.user_id = ? AND v.status = 'Verified' AND u.is_verified = 1
+                 ORDER BY v.submitted_at DESC, v.verification_id DESC
+                 LIMIT 1`,
+                [userId]
+            );
+
+            // 8. If the user is not verified: do not insert, return false
+            if (verifRows.length === 0) {
+                return false;
+            }
+
+            const verification = verifRows[0];
+            const isLawyer = verification.verification_type === 'Lawyer';
+            const title = 'Verification Approved';
+            const message = isLawyer
+                ? 'Your advocate verification was approved and your account is now activated.'
+                : 'Your legal advisor verification was approved and your account is now activated.';
+
+            // 9. Insert exactly one notification with database default for is_read
+            await connection.execute(
+                `INSERT INTO notifications (
+                    user_id,
+                    title,
+                    message,
+                    notification_type,
+                    related_case_id,
+                    action_url
+                )
+                VALUES (?, ?, ?, 'Verification', NULL, '/verification')`,
+                [userId, title, message]
+            );
+
+            return true;
+
+        } catch (innerError) {
+            console.error(`[ensureVerificationApprovalNotification] Unexpected error inside critical section for user ${userId}:`, innerError);
+            return false;
+        } finally {
+            // 10. Call RELEASE_LOCK(?) on the same connection if acquired, and always call connection.release()
+            if (lockAcquired) {
+                try {
+                    await connection.execute('SELECT RELEASE_LOCK(?)', [lockName]);
+                } catch (releaseError) {
+                    console.error(`[ensureVerificationApprovalNotification] Error releasing lock ${lockName}:`, releaseError);
+                }
+            }
+            connection.release();
+        }
+
+    } catch (outerError) {
+        console.error(`[ensureVerificationApprovalNotification] Unexpected error for user ${userId}:`, outerError);
+        return false;
+    }
+};
+
 module.exports = {
     createNotification,
     getNotificationsByUserId,
@@ -140,5 +248,6 @@ module.exports = {
     markNotificationAsRead,
     markAllNotificationsAsRead,
     getAdminUserIds,
-    getCaseParticipantUserIds
+    getCaseParticipantUserIds,
+    ensureVerificationApprovalNotification
 };
